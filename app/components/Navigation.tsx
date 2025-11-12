@@ -1,15 +1,11 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import NotificationBell from './NotificationBell'
+import ExportData from './ExportData'
 
 export default function Navigation() {
   const pathname = usePathname()
-
-  const navItems = [
-    { href: '/dashboard', label: 'Dashboard', icon: '📊' },
-    { href: '/equipment', label: 'Équipements', icon: '🏭' },
-    { href: '/predictions', label: 'Prédictions', icon: '🔮' },
-  ]
 
   return (
     <nav className="bg-white shadow-sm border-b">
@@ -23,27 +19,53 @@ export default function Navigation() {
           
           {/* Navigation principale */}
           <div className="flex space-x-8">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  pathname === item.href
-                    ? 'text-blue-600 bg-blue-50'
-                    : 'text-gray-600 hover:text-blue-600'
-                }`}
-              >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </Link>
-            ))}
+            <Link
+              href="/dashboard"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                pathname === '/dashboard'
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-gray-600 hover:text-blue-600'
+              }`}
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/equipment"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                pathname === '/equipment'
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-gray-600 hover:text-blue-600'
+              }`}
+            >
+              Équipements
+            </Link>
+            <Link
+              href="/predictions"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                pathname === '/predictions'
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-gray-600 hover:text-blue-600'
+              }`}
+            >
+              Prédictions
+            </Link>
           </div>
 
-          {/* User menu (placeholder) */}
+          {/* User menu avec nouvelles fonctionnalités */}
           <div className="flex items-center space-x-4">
-            <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-              <span className="text-sm">👤</span>
-            </div>
+            {/* 🔔 Notifications */}
+            <NotificationBell />
+            
+            {/* 📤 Export */}
+            <ExportData />
+            
+            {/* Lien de connexion */}
+            <Link
+              href="/auth"
+              className="text-sm text-blue-600 hover:text-blue-800 px-3 py-1 border border-blue-300 rounded-md hover:bg-blue-50 transition-colors"
+            >
+              Connexion
+            </Link>
           </div>
         </div>
       </div>

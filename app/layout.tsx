@@ -1,7 +1,9 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+import { SupabaseProvider } from './components/SupabaseProvider'
 import Navigation from './components/Navigation'
+import DataSimulator from './components/DataSimulator' // ← AJOUT
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -18,10 +20,11 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={inter.className}>
-        <Navigation />
-        <main className="min-h-screen bg-gray-50">
-          {children}
-        </main>
+        <SupabaseProvider>
+          <Navigation />
+          <main>{children}</main>
+          <DataSimulator /> {/* ← AJOUT */}
+        </SupabaseProvider>
       </body>
     </html>
   )

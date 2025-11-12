@@ -2,6 +2,8 @@ import EquipmentStatus from '../components/EquipmentStatus'
 import AlertPanel from '../components/AlertPanel'
 import SensorDataPanel from '../components/SensorDataPanel'
 import { supabase } from '@/lib/supabase'
+import TestLSTM from '../components/TestLSTM' // ← AJOUT
+
 
 async function getDashboardStats() {
   const { count: totalEquipment } = await supabase
@@ -61,6 +63,8 @@ export default async function Dashboard() {
             </div>
           </div>
         </div>
+        <TestLSTM />
+
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
