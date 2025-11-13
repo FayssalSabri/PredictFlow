@@ -1,293 +1,271 @@
+// components/ExportData.tsx
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 
-interface ExportOptions {
-  format: 'csv' | 'json' | 'pdf'
-  dateRange: {
-    start: string
-    end: string
-  }
-  dataTypes: ('sensor_data' | 'predictions' | 'maintenance')[]
-  equipmentFilter: string[]
+interface ExportDataProps {
+  className?: string
 }
 
-export default function ExportData() {
+export default function ExportData({ className = '' }: ExportDataProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [exporting, setExporting] = useState(false)
-  const [options, setOptions] = useState<ExportOptions>({
-    format: 'csv',
-    dateRange: {
-      start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 7 derniers jours
-      end: new Date().toISOString().split('T')[0]
-    },
-    dataTypes: ['sensor_data', 'predictions'],
-    equipmentFilter: []
-  })
-
   const [equipment, setEquipment] = useState<any[]>([])
-
-  // Charger la liste des équipements
-  useState(() => {
-    const loadEquipment = async () => {
-      const { data } = await supabase
-        .from('equipment')
-        .select('id, name')
-        .order('name')
-      setEquipment(data || [])
-    }
-    loadEquipment()
+  const [selectedEquipment, setSelectedEquipment] = useState<string>('all')
+  const [dateRange, setDateRange] = useState({
+    start: '',
+    end: ''
   })
+  const [exportType, setExportType] = useState<'csv' | 'json'>('csv')
+  const [isMounted, setIsMounted] = useState(false)
 
-  const generateCSV = (data: any[]): string => {
-    if (data.length === 0) return ''
-    
-    const headers = Object.keys(data[0]).join(',')
-    const rows = data.map(row => 
-      Object.values(row).map(value => 
-        typeof value === 'string' ? `"${value.replace(/"/g, '""')}"` : value
-      ).join(',')
-    ).join('\n')
-    
-    return `${headers}\n${rows}`
-  }
+  // S'assurer que le composant est monté
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
-  const downloadFile = (content: string, filename: string, type: string) => {
-    const blob = new Blob([content], { type })
-    const url = URL.createObjectURL(blob)
+  // Charger les équipements seulement après le montage
+  useEffect(() => {
+    if (!isMounted) return
+    
+    const loadEquipment = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('equipment')
+          .select('id, name')
+          .order('name')
+        
+        if (error) {
+          console.error('Erreur chargement équipements:', error)
+          return
+        }
+        
+        if (data && isMounted) {
+          setEquipment(data)
+        }
+      } catch (error) {
+        console.error('Erreur chargement équipements:', error)
+      }
+    }
+
+    loadEquipment()
+  }, [isMounted])
+
+  const handleExport = useCallback(async () => {
+    if (!isMounted) return
+    
+    try {
+      let query = supabase
+        .from('sensor_data')
+        .select(`
+          *,
+          equipment:equipment_id (name)
+        `)
+
+      // Filtrer par équipement
+      if (selectedEquipment !== 'all') {
+        query = query.eq('equipment_id', selectedEquipment)
+      }
+
+      // Filtrer par date
+      if (dateRange.start) {
+        query = query.gte('timestamp', dateRange.start)
+      }
+      if (dateRange.end) {
+        query = query.lte('timestamp', dateRange.end)
+      }
+
+      const { data, error } = await query.order('timestamp', { ascending: false })
+
+      if (error) {
+        console.error('Erreur export données:', error)
+        return
+      }
+
+      if (exportType === 'csv') {
+        exportToCSV(data || [])
+      } else {
+        exportToJSON(data || [])
+      }
+
+      setIsOpen(false)
+    } catch (error) {
+      console.error('Erreur export:', error)
+    }
+  }, [selectedEquipment, dateRange, exportType, isMounted])
+
+  const exportToCSV = (data: any[]) => {
+    if (!isMounted) return
+    
+    const headers = ['Date', 'Équipement', 'Température', 'Vibration', 'Pression', 'Vitesse rotation', 'Voltage']
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => [
+        new Date(row.timestamp).toLocaleString('fr-FR'),
+        row.equipment?.name || 'N/A',
+        row.temperature,
+        row.vibration,
+        row.pressure,
+        row.rotation_speed,
+        row.voltage
+      ].join(','))
+    ].join('\n')
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
-    link.href = url
-    link.download = filename
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `predictflow-export-${new Date().toISOString().split('T')[0]}.csv`)
+    link.style.visibility = 'hidden'
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    URL.revokeObjectURL(url)
   }
 
-  const handleExport = async () => {
-    setExporting(true)
+  const exportToJSON = (data: any[]) => {
+    if (!isMounted) return
     
-    try {
-      let exportData: any = {}
-      let filename = `predictflow_export_${new Date().toISOString().split('T')[0]}`
+    const jsonContent = JSON.stringify(data, null, 2)
+    const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `predictflow-export-${new Date().toISOString().split('T')[0]}.json`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
 
-      // Exporter les données de capteurs
-      if (options.dataTypes.includes('sensor_data')) {
-        let query = supabase
-          .from('sensor_data')
-          .select('*, equipment(name)')
-          .gte('timestamp', options.dateRange.start)
-          .lte('timestamp', options.dateRange.end)
-
-        if (options.equipmentFilter.length > 0) {
-          query = query.in('equipment_id', options.equipmentFilter)
-        }
-
-        const { data } = await query
-        exportData.sensor_data = data || []
-      }
-
-      // Exporter les prédictions
-      if (options.dataTypes.includes('predictions')) {
-        let query = supabase
-          .from('predictions')
-          .select('*, equipment(name, type)')
-          .gte('prediction_timestamp', options.dateRange.start)
-          .lte('prediction_timestamp', options.dateRange.end)
-
-        if (options.equipmentFilter.length > 0) {
-          query = query.in('equipment_id', options.equipmentFilter)
-        }
-
-        const { data } = await query
-        exportData.predictions = data || []
-      }
-
-      // Générer le fichier selon le format
-      switch (options.format) {
-        case 'csv':
-          const csvContent = Object.entries(exportData)
-            .map(([key, data]: [string, any]) => 
-              `=== ${key.toUpperCase()} ===\n${generateCSV(data)}`
-            )
-            .join('\n\n')
-          downloadFile(csvContent, `${filename}.csv`, 'text/csv')
-          break
-
-        case 'json':
-          downloadFile(
-            JSON.stringify(exportData, null, 2),
-            `${filename}.json`,
-            'application/json'
-          )
-          break
-
-        case 'pdf':
-          // Simulation - dans un vrai projet, utiliser une lib PDF
-          const pdfContent = `Rapport PredictFlow\n\n${Object.entries(exportData)
-            .map(([key, data]: [string, any]) => 
-              `${key}: ${data.length} enregistrements`
-            )
-            .join('\n')}`
-          downloadFile(pdfContent, `${filename}.txt`, 'text/plain')
-          break
-      }
-
-      alert('✅ Export terminé avec succès!')
-
-    } catch (error) {
-      console.error('Erreur export:', error)
-      alert('❌ Erreur lors de l\'export')
-    } finally {
-      setExporting(false)
-    }
+  // Ne pas rendre le composant tant qu'il n'est pas monté
+  if (!isMounted) {
+    return (
+      <button
+        className={`p-2 text-gray-600 hover:text-blue-600 transition-colors ${className}`}
+        disabled
+      >
+        <span className="text-lg">📤</span>
+      </button>
+    )
   }
 
   return (
-    <>
+    <div className="relative">
+      {/* Bouton d'export */}
       <button
-        onClick={() => setIsOpen(true)}
-        className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+        onClick={() => setIsOpen(!isOpen)}
+        className={`p-2 text-gray-600 hover:text-blue-600 transition-colors ${className}`}
+        title="Exporter les données"
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
-            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span>Exporter</span>
+        <span className="text-lg">📤</span>
       </button>
 
       {/* Modal d'export */}
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold mb-4">📤 Exporter les Données</h3>
+        <>
+          {/* Overlay */}
+          <div 
+            className="fixed inset-0 bg-black bg-opacity-50 z-40"
+            onClick={() => setIsOpen(false)}
+          />
+          
+          {/* Modal */}
+          <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-xl z-50 min-w-80">
+            <h3 className="text-lg font-semibold mb-4">Exporter les données</h3>
             
             <div className="space-y-4">
-              {/* Format */}
+              {/* Sélection de l'équipement */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Format d'export
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Équipement
                 </label>
                 <select
-                  value={options.format}
-                  onChange={(e) => setOptions(prev => ({
-                    ...prev,
-                    format: e.target.value as 'csv' | 'json' | 'pdf'
-                  }))}
-                  className="w-full p-2 border border-gray-300 rounded-md"
+                  value={selectedEquipment}
+                  onChange={(e) => setSelectedEquipment(e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="csv">CSV (Excel)</option>
-                  <option value="json">JSON</option>
-                  <option value="pdf">Rapport PDF</option>
+                  <option value="all">Tous les équipements</option>
+                  {equipment.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               {/* Plage de dates */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Date de début
                   </label>
                   <input
                     type="date"
-                    value={options.dateRange.start}
-                    onChange={(e) => setOptions(prev => ({
-                      ...prev,
-                      dateRange: { ...prev.dateRange, start: e.target.value }
-                    }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
+                    value={dateRange.start}
+                    onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Date de fin
                   </label>
                   <input
                     type="date"
-                    value={options.dateRange.end}
-                    onChange={(e) => setOptions(prev => ({
-                      ...prev,
-                      dateRange: { ...prev.dateRange, end: e.target.value }
-                    }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
+                    value={dateRange.end}
+                    onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
               </div>
 
-              {/* Types de données */}
+              {/* Type d'export */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Données à exporter
+                  Format d'export
                 </label>
-                <div className="space-y-2">
-                  {[
-                    { value: 'sensor_data', label: '📊 Données des capteurs' },
-                    { value: 'predictions', label: '🔮 Prédictions LSTM' },
-                    { value: 'maintenance', label: '🔧 Historique maintenance' }
-                  ].map((type) => (
-                    <label key={type.value} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={options.dataTypes.includes(type.value as any)}
-                        onChange={(e) => {
-                          const newTypes = e.target.checked
-                            ? [...options.dataTypes, type.value as any]
-                            : options.dataTypes.filter(t => t !== type.value)
-                          setOptions(prev => ({ ...prev, dataTypes: newTypes }))
-                        }}
-                        className="mr-2"
-                      />
-                      {type.label}
-                    </label>
-                  ))}
+                <div className="flex space-x-4">
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      value="csv"
+                      checked={exportType === 'csv'}
+                      onChange={(e) => setExportType(e.target.value as 'csv')}
+                      className="mr-2"
+                    />
+                    CSV
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      value="json"
+                      checked={exportType === 'json'}
+                      onChange={(e) => setExportType(e.target.value as 'json')}
+                      className="mr-2"
+                    />
+                    JSON
+                  </label>
                 </div>
               </div>
 
-              {/* Filtre équipements */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Équipements (optionnel)
-                </label>
-                <select
-                  multiple
-                  value={options.equipmentFilter}
-                  onChange={(e) => {
-                    const selected = Array.from(e.target.selectedOptions, option => option.value)
-                    setOptions(prev => ({ ...prev, equipmentFilter: selected }))
-                  }}
-                  className="w-full p-2 border border-gray-300 rounded-md h-32"
+              {/* Boutons d'action */}
+              <div className="flex justify-end space-x-3 pt-4">
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
                 >
-                  {equipment.map((eq) => (
-                    <option key={eq.id} value={eq.id}>
-                      {eq.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="text-xs text-gray-500 mt-1">
-                  Ctrl+Click pour sélectionner multiple
-                </div>
+                  Annuler
+                </button>
+                <button
+                  onClick={handleExport}
+                  className="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"
+                >
+                  Exporter
+                </button>
               </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex justify-end space-x-3 mt-6">
-              <button
-                onClick={() => setIsOpen(false)}
-                className="px-4 py-2 text-gray-600 hover:text-gray-800"
-              >
-                Annuler
-              </button>
-              <button
-                onClick={handleExport}
-                disabled={exporting || options.dataTypes.length === 0}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
-              >
-                {exporting ? 'Export en cours...' : 'Exporter'}
-              </button>
             </div>
           </div>
-        </div>
+        </>
       )}
-    </>
+    </div>
   )
 }
