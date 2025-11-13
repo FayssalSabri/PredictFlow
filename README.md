@@ -109,7 +109,7 @@ graph TB
 ## Database 
 
 <p align="center">
-  <img src="./asset/database.gif" alt="Database Schema" width="600">
+<img src="https://raw.githubusercontent.com/FayssalSabri/PredictFlow/main/asset/Database.gif" alt="Database Schema" width="600">
 </p>
 
 ```sql
