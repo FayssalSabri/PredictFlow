@@ -107,7 +107,9 @@ graph TB
 
 ## Database 
 
-![Database Schema](./asset/database.gif)
+<p align="center">
+  <img src="./asset/database.gif" alt="Database Schema" width="600">
+</p>
 
 ```sql
 -- Core tables
