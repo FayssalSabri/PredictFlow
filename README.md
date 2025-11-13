@@ -105,6 +105,10 @@ graph TB
 - Time series forecasting
 - Multi-variate sensor analysis
 
+
+<p align="center">
+  <img src="./asset/database.gif" alt="Database Schema" width="600">
+</p>
 ## Database 
 
 <p align="center">
