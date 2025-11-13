@@ -1,7 +1,10 @@
+// app/components/DataSimulator.tsx
 'use client'
 import { useState, useEffect, useCallback } from 'react'
-import { supabase } from '@/lib/supabase' // Utilisez seulement le client normal
+import { supabase } from '@/lib/supabase'
 import { PredictionService } from '@/lib/predictionService'
+import { NotificationService } from '@/lib/notificationService'
+import { useAuth } from '../contexts/AuthContext'
 
 interface SimulationStats {
   totalGenerated: number
@@ -12,6 +15,7 @@ interface SimulationStats {
 }
 
 export default function DataSimulator() {
+  const { user } = useAuth()
   const [isSimulating, setIsSimulating] = useState(false)
   const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null)
   const [stats, setStats] = useState<SimulationStats>({
@@ -161,6 +165,54 @@ export default function DataSimulator() {
     return Math.random() < (baseChance + tempRisk + vibRisk)
   }, [])
 
+  const checkForSensorAlerts = useCallback(async (equipment: any, sensorData: any) => {
+    if (!user) return
+
+    // Vérifier les seuils d'alerte
+    const alerts = []
+
+    if (sensorData.temperature > 80) {
+      alerts.push({
+        metric: 'Température',
+        value: sensorData.temperature,
+        threshold: 80
+      })
+    }
+
+    if (sensorData.vibration > 5) {
+      alerts.push({
+        metric: 'Vibration',
+        value: sensorData.vibration,
+        threshold: 5
+      })
+    }
+
+    if (sensorData.pressure > 200) {
+      alerts.push({
+        metric: 'Pression',
+        value: sensorData.pressure,
+        threshold: 200
+      })
+    }
+
+    // Créer des notifications pour chaque alerte
+    for (const alert of alerts) {
+      try {
+        await NotificationService.createSensorAlertNotification(
+          user.id,
+          equipment,
+          sensorData,
+          alert.metric,
+          alert.value,
+          alert.threshold
+        )
+        console.log(`🚨 Notification d'alerte créée pour ${equipment.name} - ${alert.metric}`)
+      } catch (error) {
+        console.error(`❌ Erreur création notification alerte:`, error)
+      }
+    }
+  }, [user])
+
   const simulateData = useCallback(async () => {
     if (equipment.length === 0 || !isMounted) {
       console.log('⚠️  Aucun équipement à simuler')
@@ -201,9 +253,22 @@ export default function DataSimulator() {
           newDataPoints++
           console.log(`✅ Données insérées pour ${item.name}`)
 
+          // Vérifier les alertes de capteurs
+          await checkForSensorAlerts(item, sensorData)
+
           if (shouldGeneratePrediction(item, sensorData)) {
             try {
-              await PredictionService.generatePrediction(item.id, sensorData)
+              // Utiliser la nouvelle méthode avec notifications
+              if (user) {
+                await PredictionService.generatePredictionWithNotification(
+                  item.id, 
+                  sensorData, 
+                  user.id
+                )
+              } else {
+                // Fallback à l'ancienne méthode si pas d'utilisateur
+                await PredictionService.generatePrediction(item.id, sensorData)
+              }
               console.log(`🔮 Prédiction générée pour ${item.name}`)
               newPredictions++
             } catch (predError) {
@@ -235,7 +300,7 @@ export default function DataSimulator() {
         setStats(prev => ({ ...prev, errors: prev.errors + 1 }))
       }
     }
-  }, [equipment, generateRealisticSensorData, shouldGeneratePrediction, isMounted])
+  }, [equipment, generateRealisticSensorData, shouldGeneratePrediction, checkForSensorAlerts, user, isMounted])
 
   const startSimulation = useCallback(() => {
     if (intervalId || !isMounted) {
@@ -392,6 +457,7 @@ export default function DataSimulator() {
 
       <p className="text-xs text-gray-500 mt-2">
         {equipment.length} équipements chargés
+        {user && ` • Connecté: ${user.email}`}
       </p>
     </div>
   )

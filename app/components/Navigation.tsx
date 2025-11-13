@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import NotificationBell from './NotificationBell'
+import AdvancedNotificationBell from './AdvancedNotificationBell'
 import ExportData from './ExportData'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -80,7 +80,7 @@ export default function Navigation() {
               // Utilisateur connecté
               <>
                 {/* 🔔 Notifications */}
-                <NotificationBell />
+                <AdvancedNotificationBell />
                 
                 {/* 📤 Export */}
                 <ExportData />
