@@ -1,4 +1,6 @@
+// lib/predictionService.ts
 import { supabase } from './supabase'
+import { NotificationService } from './notificationService'
 
 export interface PredictionResult {
   failureProbability: number
@@ -69,7 +71,7 @@ export class PredictionService {
           throw new Error(`Erreur base de données: ${error.message}`)
         }
 
-        console.log(`✅ Prédiction sauvegardée pour ${result.equipment.name}`)
+        console.log(`✅ Prédiction sauvegardée pour ${result.equipment?.name || equipmentId}`)
         return result.prediction
       }
       
@@ -77,6 +79,52 @@ export class PredictionService {
       
     } catch (error) {
       console.error('❌ Erreur service de prédiction:', error)
+      throw error
+    }
+  }
+
+  // NOUVELLE MÉTHODE : Génération avec notification
+  static async generatePredictionWithNotification(
+    equipmentId: string, 
+    sensorData: any, 
+    userId: string
+  ): Promise<PredictionResult> {
+    try {
+      console.log(`🎯 Génération prédiction avec notification pour équipement: ${equipmentId}`)
+
+      // Générer la prédiction
+      const prediction = await this.generatePrediction(equipmentId, sensorData)
+      
+      // Récupérer les infos de l'équipement
+      const { data: equipment } = await supabase
+        .from('equipment')
+        .select('*')
+        .eq('id', equipmentId)
+        .single()
+
+      if (equipment && prediction.failure_probability > 0.3) {
+        // Créer une notification pour les prédictions significatives
+        try {
+          await NotificationService.createPredictionNotification(
+            userId,
+            {
+              id: '', // sera généré par la notification
+              ...prediction,
+              equipment_id: equipmentId,
+              alert_level: prediction.alertLevel
+            },
+            equipment
+          )
+          console.log(`🔔 Notification créée pour prédiction sur ${equipment.name}`)
+        } catch (notificationError) {
+          console.error('❌ Erreur création notification:', notificationError)
+          // Ne pas bloquer le processus si la notification échoue
+        }
+      }
+
+      return prediction
+    } catch (error) {
+      console.error('❌ Erreur prédiction avec notification:', error)
       throw error
     }
   }
