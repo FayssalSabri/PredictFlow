@@ -116,7 +116,7 @@ export default function EquipmentDetails({
               {[
                 { id: 'overview', name: 'Vue d\'ensemble', icon: '📊' },
                 { id: 'sensors', name: 'Capteurs', icon: '📈' },
-                { id: 'predictions', name: 'Prédictions', icon: '🔮' },
+                { id: 'predictions', name: 'Prédictions', icon: '🪄' },
                 { id: 'maintenance', name: 'Maintenance', icon: '🔧' }
               ].map((tab) => (
                 <button

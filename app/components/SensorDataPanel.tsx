@@ -80,7 +80,7 @@ export default function SensorDataPanel() {
       case 'vibration':
         return value > 5 ? '📳' : value > 3 ? '📈' : '📉'
       case 'pressure':
-        return value > 150 ? '💥' : value > 120 ? '⚠️' : '✅'
+        return value > 150 ? '💥' : value > 120 ? '⚠️' : '✔️'
       default:
         return '📊'
     }

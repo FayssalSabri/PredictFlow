@@ -154,7 +154,7 @@ export default function ProfileContent() {
           <div className="bg-white p-6 rounded-lg shadow border border-gray-200">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-2xl">📊</span>
+                <span className="text-2xl"></span>
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-600">Sessions</h3>
@@ -166,7 +166,7 @@ export default function ProfileContent() {
           <div className="bg-white p-6 rounded-lg shadow border border-gray-200">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-2xl">🕒</span>
+                <span className="text-2xl"></span>
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-600">Dernière connexion</h3>
@@ -183,7 +183,7 @@ export default function ProfileContent() {
           <div className="bg-white p-6 rounded-lg shadow border border-gray-200">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl"></span>
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-600">Statut</h3>

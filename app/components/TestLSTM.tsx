@@ -1,89 +1,3 @@
-// 'use client'
-// import { useState } from 'react'
-// import { PredictionService } from '@/lib/predictionService'
-
-// export default function TestLSTM() {
-//   const [result, setResult] = useState<any>(null)
-//   const [loading, setLoading] = useState(false)
-//   const [modelStatus, setModelStatus] = useState<any>(null)
-
-//   const testPrediction = async () => {
-//     setLoading(true)
-//     try {
-//       // Données de test pour un équipement
-//       const testData = {
-//         temperature: 75.5,
-//         vibration: 4.2,
-//         pressure: 120.8,
-//         rotation_speed: 2850,
-//         voltage: 385.2
-//       }
-
-//       // Utiliser un équipement existant de votre base
-//       const equipmentId = '834e8896-df51-4608-8b0f-dc3b70ecf296' // Remplacez par un ID réel
-      
-//       const prediction = await PredictionService.generatePrediction(equipmentId, testData)
-//       setResult(prediction)
-//     } catch (error) {
-//       setResult({ error: error instanceof Error ? error.message : 'Erreur inconnue' })
-//     } finally {
-//       setLoading(false)
-//     }
-//   }
-
-//   const checkModelStatus = async () => {
-//     try {
-//       const status = await PredictionService.getModelStatus()
-//       setModelStatus(status)
-//     } catch (error) {
-//       setModelStatus({ error: error instanceof Error ? error.message : 'Erreur inconnue' })
-//     }
-//   }
-
-//   return (
-//     <div className="bg-white p-6 rounded-lg shadow-md border">
-//       <h3 className="text-lg font-semibold mb-4">🧪 Test API LSTM</h3>
-      
-//       <div className="space-y-4">
-//         <div className="flex space-x-4">
-//           <button
-//             onClick={testPrediction}
-//             disabled={loading}
-//             className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
-//           >
-//             {loading ? 'Test en cours...' : 'Tester Prédiction'}
-//           </button>
-          
-//           <button
-//             onClick={checkModelStatus}
-//             className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-//           >
-//             Statut Modèle
-//           </button>
-//         </div>
-
-//         {modelStatus && (
-//           <div className="p-4 bg-green-50 border border-green-200 rounded">
-//             <h4 className="font-semibold mb-2">📊 Statut du Modèle LSTM</h4>
-//             <pre className="text-sm">{JSON.stringify(modelStatus, null, 2)}</pre>
-//           </div>
-//         )}
-
-//         {result && (
-//           <div className={`p-4 rounded border ${
-//             result.error ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'
-//           }`}>
-//             <h4 className="font-semibold mb-2">
-//               {result.error ? '❌ Erreur' : '✅ Résultat Prédiction'}
-//             </h4>
-//             <pre className="text-sm">{JSON.stringify(result, null, 2)}</pre>
-//           </div>
-//         )}
-//       </div>
-//     </div>
-//   )
-// }
-
 'use client'
 import { useState, useEffect } from 'react'
 import { PredictionService } from '@/lib/predictionService'
@@ -146,7 +60,7 @@ export default function TestLSTM() {
     setResult(null)
     
     try {
-      console.log('🎯 Début test prédiction...')
+      console.log(' Début test prédiction...')
       
       const prediction = await PredictionService.generatePrediction(selectedEquipment, testData)
       setResult({ success: true, prediction })
@@ -178,7 +92,7 @@ export default function TestLSTM() {
   return (
     <div className="bg-white p-6 rounded-lg shadow-md border border-blue-200">
       <h3 className="text-lg font-semibold mb-4 flex items-center">
-        🧪 Test API LSTM
+         Test API LSTM
         {modelStatus && (
           <span className={`ml-2 text-xs px-2 py-1 rounded ${
             modelStatus.status === 'active' 
@@ -243,7 +157,7 @@ export default function TestLSTM() {
                 Traitement LSTM...
               </>
             ) : (
-              '🎯 Tester Prédiction'
+              ' Tester Prédiction'
             )}
           </button>
           
@@ -252,13 +166,6 @@ export default function TestLSTM() {
             className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
           >
             🎲 Données Aléatoires
-          </button>
-          
-          <button
-            onClick={checkModelStatus}
-            className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-          >
-            📊 Statut Modèle
           </button>
         </div>
 
@@ -361,7 +268,7 @@ export default function TestLSTM() {
         {/* Statut du modèle */}
         {modelStatus && !result && (
           <div className="p-4 bg-blue-50 border border-blue-200 rounded">
-            <h4 className="font-semibold mb-2">📊 Statut du Modèle LSTM</h4>
+            <h4 className="font-semibold mb-2"> Statut du Modèle LSTM</h4>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
                 <span className="font-medium">Version:</span>

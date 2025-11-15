@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { PredictionService } from '@/lib/predictionService'
 import { NotificationService } from '@/lib/notificationService'
-import { useAuth } from '../contexts/AuthContext'
+import { AlertService } from '@/lib/alertService'
+import { useAuth } from '../contexts/AuthContext' 
 
 interface SimulationStats {
   totalGenerated: number
@@ -28,6 +29,7 @@ export default function DataSimulator() {
   const [equipment, setEquipment] = useState<any[]>([])
   const [simulationSpeed, setSimulationSpeed] = useState(10)
   const [isMounted, setIsMounted] = useState(false)
+  const [isMinimized, setIsMinimized] = useState(false)
 
   useEffect(() => {
     setIsMounted(true)
@@ -168,48 +170,18 @@ export default function DataSimulator() {
   const checkForSensorAlerts = useCallback(async (equipment: any, sensorData: any) => {
     if (!user) return
 
-    // Vérifier les seuils d'alerte
-    const alerts = []
-
-    if (sensorData.temperature > 80) {
-      alerts.push({
-        metric: 'Température',
-        value: sensorData.temperature,
-        threshold: 80
-      })
-    }
-
-    if (sensorData.vibration > 5) {
-      alerts.push({
-        metric: 'Vibration',
-        value: sensorData.vibration,
-        threshold: 5
-      })
-    }
-
-    if (sensorData.pressure > 200) {
-      alerts.push({
-        metric: 'Pression',
-        value: sensorData.pressure,
-        threshold: 200
-      })
-    }
-
-    // Créer des notifications pour chaque alerte
-    for (const alert of alerts) {
-      try {
-        await NotificationService.createSensorAlertNotification(
-          user.id,
-          equipment,
-          sensorData,
-          alert.metric,
-          alert.value,
-          alert.threshold
-        )
-        console.log(`🚨 Notification d'alerte créée pour ${equipment.name} - ${alert.metric}`)
-      } catch (error) {
-        console.error(`❌ Erreur création notification alerte:`, error)
+    try {
+      const alerts = await AlertService.checkSensorAlerts(
+        equipment.id, 
+        sensorData, 
+        user.id
+      )
+      
+      if (alerts.length > 0) {
+        console.log(`🚨 ${alerts.length} alerte(s) détectée(s) pour ${equipment.name}`)
       }
+    } catch (error) {
+      console.error(`❌ Erreur vérification alertes:`, error)
     }
   }, [user])
 
@@ -309,7 +281,7 @@ export default function DataSimulator() {
     }
     
     setIsSimulating(true)
-    console.log('🚀 Démarrage de la simulation...')
+    console.log(' Démarrage de la simulation...')
     
     simulateData()
     
@@ -352,6 +324,7 @@ export default function DataSimulator() {
     await loadStats()
   }, [isMounted, loadEquipment, loadStats])
 
+  // Nettoyage de l'intervalle
   useEffect(() => {
     return () => {
       if (intervalId) {
@@ -369,96 +342,160 @@ export default function DataSimulator() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-white p-4 rounded-lg shadow-lg border border-blue-200 max-w-sm">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center space-x-2">
-          <div className={`w-3 h-3 rounded-full ${isSimulating ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`} />
-          <span className="text-sm font-medium">
-            {isSimulating ? 'Simulation en cours' : 'Simulation arrêtée'}
-          </span>
-        </div>
-        
-        <div className="flex space-x-1">
-          <button
-            onClick={isSimulating ? stopSimulation : startSimulation}
-            className={`px-3 py-1 rounded text-sm font-medium ${
-              isSimulating 
-                ? 'bg-red-600 text-white hover:bg-red-700' 
-                : 'bg-blue-600 text-white hover:bg-blue-700'
-            }`}
-          >
-            {isSimulating ? 'Arrêter' : 'Démarrer'}
-          </button>
-        </div>
-      </div>
-
-      <div className="mb-3">
-        <label className="block text-xs text-gray-600 mb-1">
-          Vitesse: {simulationSpeed}s
-        </label>
-        <div className="flex space-x-1">
-          {[5, 10, 30, 60].map((speed) => (
+    <>
+      {/* Version normale */}
+      {!isMinimized && (
+        <div className="fixed bottom-4 right-4 bg-white p-4 rounded-lg shadow-lg border border-blue-200 max-w-sm z-40">
+          {/* En-tête avec bouton de minimisation */}
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center space-x-2">
+              <div className={`w-3 h-3 rounded-full ${isSimulating ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`} />
+              <span className="text-sm font-medium">
+                {isSimulating ? 'Simulation en cours' : 'Simulation arrêtée'}
+              </span>
+            </div>
+            
             <button
-              key={speed}
-              onClick={() => handleSpeedChange(speed)}
-              className={`flex-1 py-1 text-xs rounded ${
-                simulationSpeed === speed
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              onClick={() => setIsMinimized(true)}
+              className="p-1 text-gray-500 hover:text-gray-700 transition-colors"
+              title="Réduire"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Contrôle de vitesse */}
+          <div className="mb-3">
+            <label className="block text-xs text-gray-600 mb-1">
+              Vitesse: {simulationSpeed}s
+            </label>
+            <div className="flex space-x-1">
+              {[5, 10, 30, 60].map((speed) => (
+                <button
+                  key={speed}
+                  onClick={() => handleSpeedChange(speed)}
+                  className={`flex-1 py-1 text-xs rounded ${
+                    simulationSpeed === speed
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
+                >
+                  {speed}s
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Statistiques en temps réel */}
+          <div className="grid grid-cols-2 gap-2 text-xs mb-3">
+            <div className="bg-blue-50 p-2 rounded">
+              <div className="font-medium text-blue-700">{stats.totalGenerated}</div>
+              <div className="text-blue-600">Données</div>
+            </div>
+            <div className="bg-green-50 p-2 rounded">
+              <div className="font-medium text-green-700">{stats.predictionsCreated}</div>
+              <div className="text-green-600">Prédictions</div>
+            </div>
+            <div className="bg-purple-50 p-2 rounded">
+              <div className="font-medium text-purple-700">{stats.activeEquipment}</div>
+              <div className="text-purple-600">Équipements</div>
+            </div>
+            <div className="bg-orange-50 p-2 rounded">
+              <div className="font-medium text-orange-700">{stats.lastUpdate}</div>
+              <div className="text-orange-600">Dernière MAJ</div>
+            </div>
+            {stats.errors > 0 && (
+              <div className="bg-red-50 p-2 rounded col-span-2">
+                <div className="font-medium text-red-700">{stats.errors}</div>
+                <div className="text-red-600">Erreurs</div>
+              </div>
+            )}
+          </div>
+
+          {/* Boutons d'action */}
+          <div className="flex space-x-2 mb-2">
+            {!isSimulating && (
+              <button
+                onClick={generateSingleBatch}
+                className="flex-1 py-2 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
+              >
+                🎲 Lot Manuel
+              </button>
+            )}
+            <button
+              onClick={reloadEquipment}
+              className="flex-1 py-2 bg-yellow-600 text-white text-sm rounded hover:bg-yellow-700 transition-colors"
+            >
+              🔄 Recharger
+            </button>
+          </div>
+
+          {/* Bouton principal de simulation */}
+          <div className="mb-2">
+            <button
+              onClick={isSimulating ? stopSimulation : startSimulation}
+              className={`w-full py-2 rounded text-sm font-medium transition-colors ${
+                isSimulating 
+                  ? 'bg-red-600 text-white hover:bg-red-700' 
+                  : 'bg-blue-600 text-white hover:bg-blue-700'
               }`}
             >
-              {speed}s
+              {isSimulating ? '⏹️ Arrêter la Simulation' : ' Démarrer la Simulation'}
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 text-xs mb-3">
-        <div className="bg-blue-50 p-2 rounded">
-          <div className="font-medium text-blue-700">{stats.totalGenerated}</div>
-          <div className="text-blue-600">Données</div>
-        </div>
-        <div className="bg-green-50 p-2 rounded">
-          <div className="font-medium text-green-700">{stats.predictionsCreated}</div>
-          <div className="text-green-600">Prédictions</div>
-        </div>
-        <div className="bg-purple-50 p-2 rounded">
-          <div className="font-medium text-purple-700">{stats.activeEquipment}</div>
-          <div className="text-purple-600">Équipements</div>
-        </div>
-        <div className="bg-orange-50 p-2 rounded">
-          <div className="font-medium text-orange-700">{stats.lastUpdate}</div>
-          <div className="text-orange-600">Dernière mise à jour</div>
-        </div>
-        {stats.errors > 0 && (
-          <div className="bg-red-50 p-2 rounded col-span-2">
-            <div className="font-medium text-red-700">{stats.errors}</div>
-            <div className="text-red-600">Erreurs</div>
           </div>
-        )}
-      </div>
 
-      <div className="flex space-x-2 mb-2">
-        {!isSimulating && (
-          <button
-            onClick={generateSingleBatch}
-            className="flex-1 py-2 bg-gray-600 text-white text-sm rounded hover:bg-gray-700"
-          >
-            🎲 Lot Manuel
-          </button>
-        )}
-        <button
-          onClick={reloadEquipment}
-          className="flex-1 py-2 bg-yellow-600 text-white text-sm rounded hover:bg-yellow-700"
-        >
-          🔄 Recharger
-        </button>
-      </div>
+          <p className="text-xs text-gray-500 mt-2">
+            {equipment.length} équipements chargés
+            {user && ` • Connecté: ${user.email?.split('@')[0]}`}
+          </p>
+        </div>
+      )}
 
-      <p className="text-xs text-gray-500 mt-2">
-        {equipment.length} équipements chargés
-        {user && ` • Connecté: ${user.email}`}
-      </p>
-    </div>
+      {/* Version minimisée - Barre en bas avec flèche */}
+      {isMinimized && (
+        <div className="fixed bottom-0 left-0 right-0 bg-blue-600 text-white p-2 z-40 shadow-lg">
+          <div className="flex items-center justify-between max-w-7xl mx-auto">
+            <div className="flex items-center space-x-3">
+              <div className={`w-2 h-2 rounded-full ${isSimulating ? 'bg-green-400 animate-pulse' : 'bg-gray-300'}`} />
+              <span className="text-sm font-medium">
+                Simulateur {isSimulating ? 'en cours' : 'arrêté'}
+              </span>
+              <div className="flex items-center space-x-4 text-xs opacity-90">
+                <span>Données: {stats.totalGenerated}</span>
+                <span>Prédictions: {stats.predictionsCreated}</span>
+                <span>Équipements: {stats.activeEquipment}</span>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              {/* Bouton pour arrêter/relancer même minimisé */}
+              <button
+                onClick={isSimulating ? stopSimulation : startSimulation}
+                className={`px-3 py-1 text-xs rounded transition-colors ${
+                  isSimulating 
+                    ? 'bg-red-500 hover:bg-red-600' 
+                    : 'bg-green-500 hover:bg-green-600'
+                }`}
+              >
+                {isSimulating ? '⏹️ Arrêter' : '▶️ Démarrer'}
+              </button>
+              
+              {/* Bouton pour réafficher */}
+              <button
+                onClick={() => setIsMinimized(false)}
+                className="p-1 text-white hover:bg-blue-700 rounded transition-colors"
+                title="Ouvrir le simulateur"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
