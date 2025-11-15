@@ -6,13 +6,12 @@ interface SensorChartProps {
   sensorData: SensorData[]
 }
 
-type ChartType = 'temperature' | 'vibration' | 'pressure' | 'voltage' | 'rotation'
-
+type ChartType = 'temperature' | 'vibration' | 'pressure' | 'voltage' | 'rotation_speed' 
 export default function SensorChart({ sensorData = [] }: SensorChartProps) {
   const [selectedChart, setSelectedChart] = useState<ChartType>('temperature')
   const [timeRange, setTimeRange] = useState<'1h' | '6h' | '24h' | '7d'>('24h')
 
-  const filteredData = sensorData.slice(0, 20) // Limiter pour la démo
+  const filteredData = sensorData.slice(0, 20) 
 
   const getChartData = () => {
     return filteredData.map(data => ({
@@ -20,7 +19,7 @@ export default function SensorChart({ sensorData = [] }: SensorChartProps) {
         hour: '2-digit', 
         minute: '2-digit' 
       }),
-      value: data[selectedChart] as number,
+      value: data[selectedChart], 
       fullTime: new Date(data.timestamp).toLocaleString('fr-FR')
     }))
   }
@@ -51,7 +50,7 @@ export default function SensorChart({ sensorData = [] }: SensorChartProps) {
         color: 'bg-purple-500',
         gradient: 'from-purple-500 to-pink-500'
       },
-      rotation: {
+      rotation_speed: { 
         label: 'Vitesse',
         unit: 'RPM',
         color: 'bg-yellow-500',
@@ -78,6 +77,7 @@ export default function SensorChart({ sensorData = [] }: SensorChartProps) {
       </div>
     )
   }
+
   return (
     <div className="space-y-6">
       {/* En-tête du graphique */}
@@ -108,7 +108,7 @@ export default function SensorChart({ sensorData = [] }: SensorChartProps) {
 
       {/* Sélection du type de graphique */}
       <div className="grid grid-cols-5 gap-2">
-        {(['temperature', 'vibration', 'pressure', 'voltage', 'rotation'] as ChartType[]).map(type => {
+        {(['temperature', 'vibration', 'pressure', 'voltage', 'rotation_speed'] as ChartType[]).map(type => {
           const typeConfig = getChartConfig(type)
           return (
             <button
