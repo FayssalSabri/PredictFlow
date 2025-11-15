@@ -109,14 +109,15 @@ export class AlertService {
     sensorData: any
   ) {
     try {
+      // Appel corrigé avec les bons arguments
       await NotificationService.createSensorAlertNotification(
         userId,
         alert.equipment,
         sensorData,
         alert.metric,
+        alert.level, // Le niveau vient avant la valeur et le seuil
         alert.value,
-        alert.threshold,
-        alert.level
+        alert.threshold
       )
 
       console.log(`🔔 Notification ${alert.level} créée pour ${alert.equipment.name} - ${alert.metric}`)
