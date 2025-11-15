@@ -1,8 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Prediction } from '@/types'
-
+import { Prediction } from '@/lib/types'
 export default function AlertPanel() {
   const [alerts, setAlerts] = useState<Prediction[]>([])
   const [loading, setLoading] = useState(true)
