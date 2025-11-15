@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <body className={inter.className}>
         <SupabaseProvider>
           <AuthProvider>
@@ -29,6 +29,37 @@ export default function RootLayout({
             <DataSimulator />
           </AuthProvider>
         </SupabaseProvider>
+        
+        {/* Script pour nettoyer les attributs ajoutés par les extensions */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Nettoyer les attributs ajoutés par les extensions browser
+              if (typeof window !== 'undefined') {
+                // Supprimer les attributs communs ajoutés par les extensions
+                const attributesToRemove = [
+                  'data-qb-installed',
+                  'data-cb-script-injected',
+                  'data-gramm',
+                  'data-gramm_editor'
+                ];
+                
+                attributesToRemove.forEach(attr => {
+                  if (document.documentElement.hasAttribute(attr)) {
+                    document.documentElement.removeAttribute(attr);
+                  }
+                });
+                
+                // Nettoyer aussi le body au cas où
+                attributesToRemove.forEach(attr => {
+                  if (document.body.hasAttribute(attr)) {
+                    document.body.removeAttribute(attr);
+                  }
+                });
+              }
+            `,
+          }}
+        />
       </body>
     </html>
   )

@@ -5,6 +5,7 @@ import SensorDataPanel from '../components/SensorDataPanel'
 import { supabase } from '@/lib/supabase'
 import TestLSTM from '../components/TestLSTM'
 import ProtectedRoute from '../components/ProtectedRoute'
+import ReportGenerator from '../components/ReportGenerator'
 
 async function getDashboardStats() {
   const { count: totalEquipment } = await supabase
@@ -123,6 +124,19 @@ function DashboardContent() {
           <AlertPanel />
         </div>
 
+        {/* Section Rapports Avancés */}
+        <div className="bg-white rounded-lg shadow-lg border border-gray-200">
+          <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+            <h2 className="text-xl font-semibold text-gray-900">Système de Rapports Avancés</h2>
+            <p className="text-gray-600 text-sm mt-1">
+              Générez des rapports détaillés et des analyses de performance
+            </p>
+          </div>
+          <div className="p-6">
+            <ReportGenerator />
+          </div>
+        </div>
+
         {/* Données des capteurs en temps réel */}
         <SensorDataPanel />
       </div>
@@ -226,6 +240,19 @@ function DashboardContentWithStats({ stats }: { stats: any }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <EquipmentStatus />
           <AlertPanel />
+        </div>
+
+        {/* Section Rapports Avancés */}
+        <div className="bg-white rounded-lg shadow-lg border border-gray-200">
+          <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+            <h2 className="text-xl font-semibold text-gray-900">Centre de Reporting</h2>
+            <p className="text-gray-600 text-sm mt-1">
+              Générez des rapports détaillés et des analyses de performance
+            </p>
+          </div>
+          <div className="p-6">
+            <ReportGenerator />
+          </div>
         </div>
 
         {/* Données des capteurs en temps réel */}
