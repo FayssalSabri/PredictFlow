@@ -1,4 +1,4 @@
-import { Prediction } from '@/types'
+import { Prediction } from '@/lib/types'
 
 interface PredictionListProps {
   predictions: Prediction[]
