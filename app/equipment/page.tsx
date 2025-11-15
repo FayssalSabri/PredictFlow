@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { Equipment } from '@/types'
+import { Equipment } from '@/lib/types'
 
 async function getEquipment() {
   const { data, error } = await supabase
