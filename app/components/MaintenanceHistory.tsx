@@ -1,4 +1,4 @@
-import { MaintenanceLog } from '@/types'
+import { MaintenanceLog } from '@/lib/types'
 
 interface MaintenanceHistoryProps {
   maintenanceLogs: MaintenanceLog[]
