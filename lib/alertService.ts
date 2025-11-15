@@ -1,4 +1,4 @@
-// lib/alertService.ts
+// lib/alertService.ts - Version corrigée
 import { supabase } from './supabase'
 import { NotificationService } from './notificationService'
 
@@ -109,15 +109,15 @@ export class AlertService {
     sensorData: any
   ) {
     try {
-      // Appel corrigé avec les bons arguments
+      // Appel corrigé avec 6 arguments seulement
       await NotificationService.createSensorAlertNotification(
         userId,
         alert.equipment,
         sensorData,
         alert.metric,
-        alert.level, // Le niveau vient avant la valeur et le seuil
-        alert.value,
-        alert.threshold
+        alert.level,
+        alert.value
+        // threshold a été retiré pour correspondre à la signature
       )
 
       console.log(`🔔 Notification ${alert.level} créée pour ${alert.equipment.name} - ${alert.metric}`)
