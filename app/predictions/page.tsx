@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import { Prediction } from '@/types'
+import { Prediction } from '@/lib/types'
 import Link from 'next/link'
 
 async function getPredictions() {
