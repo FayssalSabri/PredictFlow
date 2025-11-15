@@ -1,4 +1,4 @@
-// lib/alertService.ts - Version corrigée
+// lib/alertService.ts - Version complète corrigée
 import { supabase } from './supabase'
 import { NotificationService } from './notificationService'
 
@@ -109,15 +109,17 @@ export class AlertService {
     sensorData: any
   ) {
     try {
-      // Appel corrigé avec 6 arguments seulement
+      // Convertir le level en priorité numérique
+      const priority = alert.level === 'critical' ? 5 : 3
+
+      // Appel corrigé avec la priorité numérique
       await NotificationService.createSensorAlertNotification(
         userId,
         alert.equipment,
         sensorData,
         alert.metric,
-        alert.level,
-        alert.value
-        // threshold a été retiré pour correspondre à la signature
+        priority,      // Priorité numérique (5 pour critical, 3 pour warning)
+        alert.value    // Valeur de la métrique
       )
 
       console.log(`🔔 Notification ${alert.level} créée pour ${alert.equipment.name} - ${alert.metric}`)
@@ -235,6 +237,80 @@ export class AlertService {
     } catch (error) {
       console.error('❌ Erreur statistiques alertes:', error)
       return { total: 0, critical: 0, warning: 0, healthy: 0 }
+    }
+  }
+
+  // Mettre à jour les seuils d'alerte d'un équipement
+  static async updateAlertThresholds(equipmentId: string, thresholds: Partial<AlertThresholds>) {
+    try {
+      const { data: equipment } = await supabase
+        .from('equipment')
+        .select('alert_thresholds')
+        .eq('id', equipmentId)
+        .single()
+
+      if (!equipment) {
+        throw new Error('Équipement non trouvé')
+      }
+
+      const currentThresholds = equipment.alert_thresholds || this.getDefaultThresholds()
+      const updatedThresholds = { ...currentThresholds, ...thresholds }
+
+      const { data, error } = await supabase
+        .from('equipment')
+        .update({ alert_thresholds: updatedThresholds })
+        .eq('id', equipmentId)
+        .select()
+
+      if (error) throw error
+
+      console.log(`✅ Seuils d'alerte mis à jour pour l'équipement ${equipmentId}`)
+      return data
+
+    } catch (error) {
+      console.error('❌ Erreur mise à jour seuils:', error)
+      throw error
+    }
+  }
+
+  // Récupérer l'historique des alertes pour un équipement
+  static async getAlertHistory(equipmentId: string, limit: number = 50) {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('equipment_id', equipmentId)
+        .eq('type', 'alert')
+        .order('created_at', { ascending: false })
+        .limit(limit)
+
+      if (error) throw error
+
+      return data || []
+
+    } catch (error) {
+      console.error('❌ Erreur récupération historique alertes:', error)
+      return []
+    }
+  }
+
+  // Marquer une alerte comme résolue
+  static async resolveAlert(notificationId: string) {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .update({ read: true, resolved_at: new Date().toISOString() })
+        .eq('id', notificationId)
+        .select()
+
+      if (error) throw error
+
+      console.log(`✅ Alerte ${notificationId} marquée comme résolue`)
+      return data
+
+    } catch (error) {
+      console.error('❌ Erreur résolution alerte:', error)
+      throw error
     }
   }
 }
