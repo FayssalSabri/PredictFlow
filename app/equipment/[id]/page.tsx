@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { Equipment, SensorData, Prediction, MaintenanceLog } from '@/types'
+import { Equipment, SensorData, Prediction, MaintenanceLog } from '@/lib/types'
 import EquipmentDetails from '../../components/EquipmentDetails'
 
 async function getEquipment(id: string): Promise<Equipment | null> {
