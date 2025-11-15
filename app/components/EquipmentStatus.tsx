@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Equipment } from '@/types'
+import { Equipment } from '@/lib/types'
 
 export default function EquipmentStatus() {
   const [equipment, setEquipment] = useState<Equipment[]>([])
