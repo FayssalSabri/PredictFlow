@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { SensorData } from '@/types'
+import { SensorData } from '@/lib/types'
 
 interface SensorChartProps {
   sensorData: SensorData[]

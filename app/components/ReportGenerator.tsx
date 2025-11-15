@@ -1,4 +1,4 @@
-// components/ReportGenerator.tsx - Version avec gestion d'hydratation
+// components/ReportGenerator.tsx
 'use client'
 import { useState, useEffect } from 'react'
 import { ReportService, ReportConfig, ReportData } from '@/lib/reportService'

@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { Equipment, SensorData, Prediction, MaintenanceLog } from '@/types'
+import { Equipment, SensorData, Prediction, MaintenanceLog } from '@/lib/types'
 import SensorChart from './SensorChart'
 import PredictionList from './PredictionList'
 import MaintenanceHistory from './MaintenanceHistory'

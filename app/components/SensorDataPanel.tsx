@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import { SensorData } from '@/types'
+import { SensorData } from '@/lib/types'
 
 interface SensorDataWithEquipment extends SensorData {
   equipment: {
