@@ -83,7 +83,7 @@ function DashboardContent() {
           <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl">✔️</span>
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-600">Opérationnels</h3>
@@ -107,7 +107,7 @@ function DashboardContent() {
           <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-500">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-2xl">🔮</span>
+                <span className="text-2xl">🪄</span>
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-600">Prédictions Aujourd'hui</h3>
@@ -188,7 +188,7 @@ function DashboardContentWithStats({ stats }: { stats: any }) {
           <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl">✔️</span>
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-600">Opérationnels</h3>
@@ -212,7 +212,7 @@ function DashboardContentWithStats({ stats }: { stats: any }) {
           <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-500">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-2xl">🔮</span>
+                <span className="text-2xl">🪄</span>
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-600">Prédictions Aujourd'hui</h3>
