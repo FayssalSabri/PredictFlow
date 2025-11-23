@@ -372,10 +372,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
 ## Support
 
-- 📚 [Documentation](https://docs.predictflow.io)
-- 🐛 [Issue Tracker](https://github.com/FayssalSabri/predictflow/issues)
-- 💬 [Discord Community](https://discord.gg/predictflow)
-- 📧 [Email Support](mailto:support@predictflow.io)
+-  [Issue Tracker](https://github.com/FayssalSabri/predictflow/issues)
+-  [Email Support](mailto:fayssal.sabri.pro@gmail.)
 
 ## License
 
@@ -394,6 +392,6 @@ Built with excellent tools from:
 
 **PredictFlow** - Preventing failures before they happen 🔧
 
-Made with ❤️ by the PredictFlow Team
+Made with ❤️ by FayssAI
 
 </div>
