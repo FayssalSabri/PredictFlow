@@ -9,7 +9,7 @@
 
 **Real-time industrial equipment monitoring with AI-powered failure predictions**
 
-[Features](#features) • [Quick Start](#quick-start) • [Documentation](#documentation) • [Contributing](#contributing)
+[Features](#features) • [Quick Start](#quick-start) • [Screenshots](#screenshots) • [Documentation](#documentation) • [Contributing](#contributing)
 
 </div>
 
@@ -19,14 +19,103 @@
 
 PredictFlow is a comprehensive predictive maintenance platform that uses LSTM neural networks to forecast equipment failures before they occur. Monitor sensor data in real-time, receive intelligent alerts, and schedule proactive maintenance to minimize downtime and costs.
 
+![PredictFlow Homepage](./assets/HomePage.png)
+
 ### Key Features
 
-- 🔮 **AI Predictions** - LSTM-based failure forecasting with confidence scoring
-- 📊 **Real-time Dashboard** - Live equipment monitoring with WebSocket streaming
-- 🚨 **Smart Alerts** - Multi-level notification system (Warning, Critical, Info)
-- 📈 **Analytics** - Historical trends, health scores, and KPI tracking
-- 🛡️ **Enterprise Security** - Row-level security, JWT auth, and role-based access
-- 📤 **Data Export** - CSV/JSON export for external analysis
+-  **AI Predictions** - LSTM-based failure forecasting with confidence scoring
+-  **Real-time Dashboard** - Live equipment monitoring with WebSocket streaming
+-  **Smart Alerts** - Multi-level notification system (Warning, Critical, Info)
+-  **Analytics** - Historical trends, health scores, and KPI tracking
+-  **Automated Reports** - Weekly PDF reports with insights and recommendations
+-  **Enterprise Security** - Row-level security, JWT auth, and role-based access
+-  **Data Export** - CSV/JSON/PDF export for external analysis
+
+## Screenshots
+
+### Authentication
+<div align="center">
+  <img src="./assets/auth.png" alt="Authentication" width="800">
+  <p><em>Secure authentication with Supabase Auth</em></p>
+</div>
+
+### Landing Page
+<div align="center">
+  <img src="./assets/HomePage1.png" alt="Landing Page - Hero Section" width="800">
+  <p><em>Modern landing page with feature highlights</em></p>
+</div>
+
+<div align="center">
+  <img src="./assets/HomePage2.png" alt="Landing Page - Features" width="800">
+  <p><em>Comprehensive feature showcase</em></p>
+</div>
+
+
+
+### Dashboard
+<div align="center">
+  <img src="./assets/Dashboard.png" alt="Main Dashboard" width="800">
+  <p><em>Real-time equipment monitoring dashboard</em></p>
+</div>
+
+<div align="center">
+  <img src="./assets/Dashboard2.png" alt="Dashboard Analytics" width="800">
+  <p><em>Advanced analytics and KPI tracking</em></p>
+</div>
+
+<div align="center">
+  <img src="./assets/Dashboard3.png" alt="Dashboard Insights" width="800">
+  <p><em>Predictive insights and health scores</em></p>
+</div>
+
+### Equipment Management
+<div align="center">
+  <img src="./assets/equipements.png" alt="Equipment List" width="800">
+  <p><em>Equipment inventory and status overview</em></p>
+</div>
+
+<div align="center">
+  <img src="./assets/equipement_Details.png" alt="Equipment Details" width="800">
+  <p><em>Detailed equipment view with sensor data and predictions</em></p>
+</div>
+
+### AI Predictions
+<div align="center">
+  <img src="./assets/predictions_LSTM.png" alt="LSTM Predictions" width="800">
+  <p><em>LSTM-based failure predictions with confidence scores</em></p>
+</div>
+
+### Notifications
+<div align="center">
+  <img src="./assets/Notifications.png" alt="Notification Center" width="800">
+  <p><em>Smart alert system with priority levels</em></p>
+</div>
+
+### Settings & Profile
+<div align="center">
+  <img src="./assets/setings.png" alt="Settings" width="800">
+  <p><em>Application settings and configuration</em></p>
+</div>
+
+<div align="center">
+  <img src="./assets/Profile.png" alt="User Profile" width="800">
+  <p><em>User profile management</em></p>
+</div>
+
+### Automated Reports
+<div align="center">
+  <img src="./assets/report.png" alt="Weekly Report Sample" width="800">
+  <p><em>Automated weekly PDF reports with comprehensive analytics</em></p>
+  <p><a href="./assets/predictflow-rapport-weekly-2025-11-15.pdf">📄 View Sample Report (PDF)</a></p>
+</div>
+
+**Report Features:**
+-  Weekly equipment performance summary
+-  Failure predictions and risk assessment
+-  Maintenance history and trends
+-  AI-powered recommendations
+-  Cost analysis and savings metrics
+-  KPI tracking and goal progress
 
 ## Quick Start
 
@@ -105,12 +194,12 @@ graph TB
 - Time series forecasting
 - Multi-variate sensor analysis
 
+## Database Schema
 
-## Database 
-
-<p align="center">
-  <img src="./assets/database.gif" alt="Database Schema" width="600">
-</p>
+<div align="center">
+  <img src="./assets/Database.gif" alt="Database Schema" width="800">
+  <p><em>Interactive database schema visualization</em></p>
+</div>
 
 ```sql
 -- Core tables
@@ -159,6 +248,8 @@ Content-Type: application/json
 - `GET /api/health` - System health check
 - `GET /api/equipment/:id/status` - Equipment status
 - `POST /api/notifications` - Notification management
+- `GET /api/reports/weekly` - Generate weekly PDF report
+- `GET /api/reports/:id` - Download specific report
 
 ## Usage
 
@@ -177,6 +268,12 @@ Content-Type: application/json
 - Schedule maintenance
 - Log completed work
 - Update equipment status
+
+### 4. Report Generation
+- Generate weekly automated reports
+- Download PDF reports with analytics
+- Schedule custom report periods
+- Export data for compliance
 
 ## Machine Learning
 
