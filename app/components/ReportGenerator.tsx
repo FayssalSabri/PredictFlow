@@ -219,7 +219,7 @@ export default function ReportGenerator() {
 
   if (previewMode && generatedReport) {
     return (
-      <div className="bg-white rounded-lg shadow-lg border border-gray-200">
+      <div className="w-full">
         {/* En-tête de prévisualisation */}
         <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
           <div className="flex items-center justify-between">
@@ -333,7 +333,7 @@ export default function ReportGenerator() {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-lg border border-gray-200">
+    <div className="w-full">
       {/* En-tête */}
       <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
         <h2 className="text-xl font-semibold text-gray-900">Générateur de Rapports</h2>

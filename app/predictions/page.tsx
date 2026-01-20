@@ -1,7 +1,11 @@
+'use client'
+import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { Prediction } from '@/lib/types'
 import Link from 'next/link'
 import ProtectedRoute from '../components/ProtectedRoute'
+import { SimulationProvider, useSimulation } from '../contexts/SimulationContext'
+import SimulationControl from '../components/SimulationControl'
 import {
   LineChart,
   AlertTriangle,
@@ -13,27 +17,72 @@ import {
   Clock,
   Activity,
   Shield,
-  Zap
+  Zap,
+  Beaker
 } from 'lucide-react'
 
-async function getPredictions() {
-  const { data, error } = await supabase
-    .from('predictions')
-    .select('*, equipment(name, type, location)')
-    .order('predicted_failure_time', { ascending: true })
-    .limit(50)
-
-  if (error) {
-    console.error('Error fetching predictions:', error)
-    return []
-  }
-
-  return data || []
+export default function PredictionsPage() {
+  return (
+    <SimulationProvider>
+      <PredictionsContent />
+    </SimulationProvider>
+  )
 }
 
-export default async function PredictionsPage() {
-  const predictions = await getPredictions()
-  const activePredictions = predictions.filter(p => p.is_active)
+function PredictionsContent() {
+  const { isSimulating } = useSimulation()
+  const [predictions, setPredictions] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [riskFilter, setRiskFilter] = useState('all')
+
+  useEffect(() => {
+    async function fetchPredictions() {
+      const { data, error } = await supabase
+        .from('predictions')
+        .select('*, equipment(name, type, location)')
+        .order('predicted_failure_time', { ascending: true })
+
+      if (!error && data) {
+        setPredictions(data)
+      }
+      setLoading(false)
+    }
+    fetchPredictions()
+  }, [])
+
+  const filteredPredictions = useMemo(() => {
+    let result = [...predictions]
+
+    // Inject simulation anomaly if active
+    if (isSimulating && result.length > 0) {
+      const mockAnomaly = {
+        id: 'sim-anomaly',
+        equipment_id: result[0].equipment_id,
+        equipment: {
+          name: 'Compresseur Alpha (Simulated)',
+          type: 'Compresseur Haute Pression',
+          location: 'Zone B-4'
+        },
+        predicted_failure_time: new Date(Date.now() + 1000 * 60 * 60 * 2).toISOString(), // 2 hours from now
+        failure_probability: 0.94,
+        confidence: 0.88,
+        alert_level: 'high',
+        is_active: true,
+        is_simulated: true
+      }
+      result = [mockAnomaly, ...result]
+    }
+
+    return result.filter(p => {
+      const matchesSearch = p.equipment?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.equipment?.type.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchesRisk = riskFilter === 'all' || p.alert_level === riskFilter
+      return matchesSearch && matchesRisk
+    })
+  }, [predictions, searchQuery, riskFilter, isSimulating])
+
+  const activePredictions = filteredPredictions.filter(p => p.is_active)
 
   const getTimeRemaining = (predictionTime: string) => {
     const now = new Date()
@@ -55,14 +104,14 @@ export default async function PredictionsPage() {
       <div className="min-h-screen bg-secondary-50/50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-8">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <nav className="flex mb-2" aria-label="Breadcrumb">
-                <ol className="flex items-center space-x-2 text-xs font-semibold text-secondary-400 uppercase tracking-wider">
+                <ol className="flex items-center space-x-2 text-[10px] font-bold text-secondary-400 uppercase tracking-widest">
                   <li>PredictFlow</li>
-                  <li><span className="mx-2">/</span></li>
+                  <li><span className="mx-2 opacity-50">/</span></li>
                   <li className="text-primary-600">Intelligence</li>
-                  <li><span className="mx-2">/</span></li>
+                  <li><span className="mx-2 opacity-50">/</span></li>
                   <li className="text-primary-600">Prédictions</li>
                 </ol>
               </nav>
@@ -72,19 +121,33 @@ export default async function PredictionsPage() {
                 </div>
                 Analyse Prédictive
               </h1>
-              <p className="text-secondary-500 mt-1 text-sm font-medium">Surveillance continue des actifs critiques • Précision 94.2%</p>
+              <p className="text-secondary-500 mt-1 text-sm font-medium">Surveillance continue des actifs critiques • Précision {isSimulating ? '82.1%' : '94.2%'}</p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button className="p-2.5 bg-white border border-secondary-200 rounded-xl text-secondary-600 hover:bg-secondary-50 transition-colors shadow-sm">
-                <Filter className="w-4 h-4" />
-              </button>
+            <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+              <SimulationControl />
+
+              <div className="flex items-center gap-2 bg-white p-1 rounded-xl border border-secondary-200 shadow-sm">
+                <select
+                  value={riskFilter}
+                  onChange={(e) => setRiskFilter(e.target.value)}
+                  className="bg-transparent text-[10px] font-bold uppercase tracking-wider text-secondary-600 px-3 py-1.5 outline-none cursor-pointer"
+                >
+                  <option value="all">Tous les risques</option>
+                  <option value="high">Risque Élevé</option>
+                  <option value="medium">Risque Modéré</option>
+                  <option value="low">Risque Faible</option>
+                </select>
+              </div>
+
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-400" />
                 <input
                   type="text"
-                  placeholder="Rechercher..."
-                  className="pl-10 pr-4 py-2.5 bg-white border border-secondary-200 rounded-xl text-sm outline-none w-48 sm:w-64 focus:ring-2 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm"
+                  placeholder="Filtrer un équipement..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 pr-4 py-2.5 bg-white border border-secondary-200 rounded-xl text-sm outline-none w-48 sm:w-64 focus:ring-2 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm font-medium"
                 />
               </div>
             </div>
@@ -93,9 +156,15 @@ export default async function PredictionsPage() {
           {/* Core Metrics */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <PredictionStat label="Analyses Totales" value={predictions.length} icon={LineChart} color="primary" />
-            <PredictionStat label="Alertes Actives" value={activePredictions.length} icon={AlertTriangle} color="danger" active={activePredictions.length > 0} />
-            <PredictionStat label="Fiabilité Modèle" value="92.4%" icon={CheckCircle2} color="success" />
-            <PredictionStat label="Délai Moyen" value="4.2j" icon={Clock} color="warning" />
+            <PredictionStat
+              label="Alertes Actives"
+              value={activePredictions.length}
+              icon={AlertTriangle}
+              color="danger"
+              active={activePredictions.length > 0}
+            />
+            <PredictionStat label="Fiabilité Modèle" value={isSimulating ? '78.4%' : '92.4%'} icon={CheckCircle2} color="success" />
+            <PredictionStat label="Délai Moyen" value={isSimulating ? '2.1j' : '4.2j'} icon={Clock} color="warning" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -139,11 +208,16 @@ export default async function PredictionsPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-secondary-100">
-                        {predictions.map(p => (
-                          <tr key={p.id} className="group hover:bg-secondary-50/50 transition-colors">
+                        {filteredPredictions.map(p => (
+                          <tr key={p.id} className={`group hover:bg-secondary-50/50 transition-colors ${p.is_simulated ? 'bg-danger/5' : ''}`}>
                             <td className="px-6 py-4">
-                              <div className="font-bold text-secondary-900">{(p as any).equipment?.name}</div>
-                              <div className="text-[10px] text-secondary-400 font-medium">{(p as any).equipment?.type}</div>
+                              <div className="flex items-center gap-3">
+                                {p.is_simulated && <Beaker className="w-3.5 h-3.5 text-danger animate-pulse" />}
+                                <div>
+                                  <div className="font-bold text-secondary-900">{p.equipment?.name}</div>
+                                  <div className="text-[10px] text-secondary-400 font-medium">{p.equipment?.type}</div>
+                                </div>
+                              </div>
                             </td>
                             <td className="px-6 py-4">
                               <RiskBadge level={p.alert_level} />
@@ -152,11 +226,13 @@ export default async function PredictionsPage() {
                               <div className="flex items-center gap-2">
                                 <div className="w-12 h-1 bg-secondary-100 rounded-full overflow-hidden">
                                   <div
-                                    className={`h-full rounded-full ${p.failure_probability > 0.7 ? 'bg-danger' : 'bg-primary-500'}`}
+                                    className={`h-full rounded-full transition-all duration-1000 ${p.failure_probability > 0.7 ? 'bg-danger' : 'bg-primary-500'}`}
                                     style={{ width: `${p.failure_probability * 100}%` }}
                                   />
                                 </div>
-                                <span className="text-sm font-bold text-secondary-700">{(p.failure_probability * 100).toFixed(0)}%</span>
+                                <span className={`text-sm font-bold ${p.failure_probability > 0.7 ? 'text-danger' : 'text-secondary-700'}`}>
+                                  {(p.failure_probability * 100).toFixed(0)}%
+                                </span>
                               </div>
                             </td>
                             <td className="px-6 py-4">
@@ -248,17 +324,26 @@ export default async function PredictionsPage() {
 
 function ActiveRiskCard({ prediction, timeRemaining }: any) {
   return (
-    <div className="card-premium group relative overflow-hidden border-secondary-200/50">
-      <div className="absolute top-0 right-0 p-4">
-        <Shield className="w-6 h-6 text-primary-600 opacity-10 group-hover:scale-125 transition-transform" />
-      </div>
+    <div className={`card-premium group relative overflow-hidden transition-all duration-500 ${prediction.is_simulated ? 'border-danger/30 shadow-lg shadow-danger/10 ring-1 ring-danger/20' : 'border-secondary-200/50'
+      }`}>
+      {prediction.alert_level === 'high' && (
+        <div className="absolute top-0 right-0 p-4">
+          <div className="w-2 h-2 rounded-full bg-danger animate-ping" />
+        </div>
+      )}
 
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-xl bg-danger/5 flex items-center justify-center text-danger border border-danger/10">
-          <AlertTriangle className="w-5 h-5" />
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${prediction.alert_level === 'high' ? 'bg-danger/5 text-danger border-danger/10' : 'bg-primary-50 text-primary-600 border-primary-100'
+          }`}>
+          {prediction.is_simulated ? <Beaker className="w-5 h-5 animate-bounce" /> : <AlertTriangle className="w-5 h-5" />}
         </div>
         <div>
-          <h3 className="font-bold text-secondary-900 leading-none">{(prediction as any).equipment?.name}</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-bold text-secondary-900 leading-none">{prediction.equipment?.name}</h3>
+            {prediction.is_simulated && (
+              <span className="px-1.5 py-0.5 bg-danger/10 text-danger text-[7px] font-black uppercase tracking-tighter rounded border border-danger/20">Simulé</span>
+            )}
+          </div>
           <p className="text-[10px] text-secondary-400 font-bold uppercase tracking-wider mt-1">{timeRemaining}</p>
         </div>
       </div>
@@ -275,12 +360,16 @@ function ActiveRiskCard({ prediction, timeRemaining }: any) {
       </div>
 
       <div className="w-full h-1 bg-secondary-100 rounded-full overflow-hidden mb-6">
-        <div className="h-full bg-danger rounded-full" style={{ width: `${prediction.failure_probability * 100}%` }} />
+        <div
+          className={`h-full rounded-full transition-all duration-1000 ${prediction.alert_level === 'high' ? 'bg-danger shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 'bg-primary-500'}`}
+          style={{ width: `${prediction.failure_probability * 100}%` }}
+        />
       </div>
 
       <Link
         href={`/equipment/${prediction.equipment_id}`}
-        className="w-full py-2.5 bg-secondary-900 text-white text-[11px] font-bold rounded-xl hover:bg-primary-600 transition-colors flex items-center justify-center gap-2"
+        className={`w-full py-2.5 text-white text-[11px] font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95 ${prediction.is_simulated ? 'bg-danger hover:bg-danger-600' : 'bg-secondary-900 hover:bg-primary-600'
+          }`}
       >
         Voir le diagnostic
         <ChevronRight className="w-3.5 h-3.5" />

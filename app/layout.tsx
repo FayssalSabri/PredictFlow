@@ -35,7 +35,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={`${inter.variable} ${outfit.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen bg-white text-secondary-900 antialiased font-sans selection:bg-primary-100 selection:text-primary-900">
+      <body
+        className="min-h-screen bg-white text-secondary-900 antialiased font-sans selection:bg-primary-100 selection:text-primary-900"
+        suppressHydrationWarning
+      >
         <SupabaseProvider>
           <AuthProvider>
             <div className="relative flex min-h-screen flex-col">

@@ -208,6 +208,11 @@ export class NotificationService {
   // Récupérer les notifications d'un utilisateur
   static async getUserNotifications(userId: string, limit: number = 20) {
     try {
+      // Ne pas essayer de contacter Supabase pour l'utilisateur de dev
+      if (userId === '00000000-0000-0000-0000-000000000000') {
+        return []
+      }
+
       const { data, error } = await supabase
         .from('notifications')
         .select(`
@@ -277,6 +282,10 @@ export class NotificationService {
   // Compter les notifications non lues
   static async getUnreadCount(userId: string) {
     try {
+      if (userId === '00000000-0000-0000-0000-000000000000') {
+        return 0
+      }
+
       const { count, error } = await supabase
         .from('notifications')
         .select('*', { count: 'exact', head: true })
@@ -334,6 +343,10 @@ export class NotificationService {
   // Récupérer les notifications critiques
   static async getCriticalNotifications(userId: string, limit: number = 10) {
     try {
+      if (userId === '00000000-0000-0000-0000-000000000000') {
+        return []
+      }
+
       const { data, error } = await supabase
         .from('notifications')
         .select(`

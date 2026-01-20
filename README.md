@@ -5,9 +5,9 @@
 ![Next.js](https://img.shields.io/badge/Next.js-15.0-black?style=for-the-badge&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)
 ![Supabase](https://img.shields.io/badge/Supabase-3.0-green?style=for-the-badge&logo=supabase)
-![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
+![AI-Propelled](https://img.shields.io/badge/AI--Propelled-6366f1?style=for-the-badge)
 
-**Real-time industrial equipment monitoring with AI-powered failure predictions**
+**Real-time industrial equipment monitoring with AI-powered failure predictions & Simulation Engine**
 
 [Features](#features) • [Quick Start](#quick-start) • [Screenshots](#screenshots) • [Documentation](#documentation) • [Contributing](#contributing)
 
@@ -15,17 +15,15 @@
 
 ---
 
-## Overview
+PredictFlow is a comprehensive predictive maintenance platform that uses LSTM neural networks to forecast equipment failures before they occur. Monitor sensor data in real-time, inject anomalies via the **Simulation Mode**, and visualize AI confidence ranges with our per-asset health monitoring.
 
-PredictFlow is a comprehensive predictive maintenance platform that uses LSTM neural networks to forecast equipment failures before they occur. Monitor sensor data in real-time, receive intelligent alerts, and schedule proactive maintenance to minimize downtime and costs.
-
-![PredictFlow Homepage](./assets/HomePage.png)
+![PredictFlow Dashboard Simulated](./assets/Dashboard_v2_sim.png)
 
 ### Key Features
 
--  **AI Predictions** - LSTM-based failure forecasting with confidence scoring
--  **Real-time Dashboard** - Live equipment monitoring with WebSocket streaming
--  **Smart Alerts** - Multi-level notification system (Warning, Critical, Info)
+-  **Simulation Engine** - Inject real-time anomalies to test prediction accuracy and alerting.
+-  **Confidence Halos** - Visualized uncertainty ranges for future sensor data projections.
+-  **AI Predictions** - LSTM-based failure forecasting with confidence scoring.
 -  **Analytics** - Historical trends, health scores, and KPI tracking
 -  **Automated Reports** - Weekly PDF reports with insights and recommendations
 -  **Enterprise Security** - Row-level security, JWT auth, and role-based access
@@ -52,20 +50,10 @@ PredictFlow is a comprehensive predictive maintenance platform that uses LSTM ne
 
 
 
-### Dashboard
+### Dashboard & Analytics
 <div align="center">
-  <img src="./assets/Dashboard.png" alt="Main Dashboard" width="800">
-  <p><em>Real-time equipment monitoring dashboard</em></p>
-</div>
-
-<div align="center">
-  <img src="./assets/Dashboard2.png" alt="Dashboard Analytics" width="800">
-  <p><em>Advanced analytics and KPI tracking</em></p>
-</div>
-
-<div align="center">
-  <img src="./assets/Dashboard3.png" alt="Dashboard Insights" width="800">
-  <p><em>Predictive insights and health scores</em></p>
+  <img src="./assets/Dashboard_v2_sim.png" alt="Main Dashboard Simulated" width="800">
+  <p><em>Real-time dashboard with active anomaly simulation and predictive drift.</em></p>
 </div>
 
 ### Equipment Management
@@ -79,10 +67,10 @@ PredictFlow is a comprehensive predictive maintenance platform that uses LSTM ne
   <p><em>Detailed equipment view with sensor data and predictions</em></p>
 </div>
 
-### AI Predictions
+### AI Predictions & Intelligence
 <div align="center">
-  <img src="./assets/predictions_LSTM.png" alt="LSTM Predictions" width="800">
-  <p><em>LSTM-based failure predictions with confidence scores</em></p>
+  <img src="./assets/Predictions_v2_sim.png" alt="Predictions Page" width="800">
+  <p><em>Interactive predictions page with real-time filtering and simulated alerts.</em></p>
 </div>
 
 ### Notifications

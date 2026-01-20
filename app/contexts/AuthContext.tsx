@@ -17,14 +17,35 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState<User | null>({
+    id: '00000000-0000-0000-0000-000000000000',
+    email: 'dev@predictflow.ai',
+    user_metadata: { full_name: 'Dev User' },
+    app_metadata: {},
+    aud: 'authenticated',
+    created_at: new Date().toISOString()
+  } as User)
+  const [session, setSession] = useState<Session | null>({
+    access_token: 'mock-token',
+    token_type: 'bearer',
+    expires_in: 3600,
+    refresh_token: 'mock-refresh-token',
+    user: {
+      id: '00000000-0000-0000-0000-000000000000',
+      email: 'dev@predictflow.ai',
+      user_metadata: { full_name: 'Dev User' },
+      app_metadata: {},
+      aud: 'authenticated',
+      created_at: new Date().toISOString()
+    } as User
+  } as Session)
+  const [loading, setLoading] = useState(false)
   const router = useRouter()
   const pathname = usePathname()
 
   useEffect(() => {
-    // Récupérer la session active
+    // Authentification désactivée pour le développement
+    /*
     const getSession = async () => {
       const { data: { session } } = await supabase.auth.getSession()
       setSession(session)
@@ -34,7 +55,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     getSession()
 
-    // Écouter les changements d'authentification
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -42,13 +62,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(session?.user ?? null)
       setLoading(false)
 
-      // Uniquement rediriger lors d'un événement de connexion explicite
-      // Éviter de rediriger lors du rafraîchissement d'une session existante
       if (event === 'SIGNED_IN') {
-        // Optionnel: vérifier si on vient de la page d'auth
         if (pathname === '/auth') {
-          // Utiliser un timeout très court ou s'assurer que le composant est monté
-          // pour éviter "Router action dispatched before initialization"
           setTimeout(() => {
             router.push('/dashboard')
           }, 0)
@@ -61,26 +76,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })
 
     return () => subscription.unsubscribe()
+    */
+    setLoading(false)
   }, [router, pathname])
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
-    return { error }
+    // Mock login
+    return { error: null }
   }
 
   const signUp = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    })
-    return { error }
+    // Mock signup
+    return { error: null }
   }
 
   const signOut = async () => {
-    await supabase.auth.signOut()
+    // Mock logout - simply redirect if needed or do nothing
+    router.push('/')
   }
 
   const value = {
