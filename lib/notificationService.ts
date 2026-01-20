@@ -21,10 +21,16 @@ export class NotificationService {
   // Méthode générique pour créer une notification
   private static async createNotification(notification: Omit<Notification, 'id' | 'created_at'>) {
     try {
+      // Nettoyer les champs UUID pour éviter l'erreur 22P02 (invalid input syntax for type uuid: "")
+      const sanitized = { ...notification }
+      if (sanitized.prediction_id === '') delete sanitized.prediction_id
+      if (sanitized.equipment_id === '') delete sanitized.equipment_id
+      if (sanitized.maintenance_id === '') delete sanitized.maintenance_id
+
       const { data, error } = await supabase
         .from('notifications')
         .insert({
-          ...notification,
+          ...sanitized,
           read: false, // Toujours initialiser à false
           created_at: new Date().toISOString()
         })
@@ -39,7 +45,7 @@ export class NotificationService {
       return data
 
     } catch (error) {
-      console.error('❌ Erreur création notification:', error)
+      console.error('❌ Erreur création notification:', error instanceof Error ? error.message : JSON.stringify(error))
       throw error
     }
   }
@@ -98,8 +104,8 @@ export class NotificationService {
         message: message,
         equipment_id: equipment.id,
         prediction_id: prediction.id,
-        priority: prediction.alert_level === 'high' ? 5 : 
-                 prediction.alert_level === 'medium' ? 4 : 3,
+        priority: prediction.alert_level === 'high' ? 5 :
+          prediction.alert_level === 'medium' ? 4 : 3,
         read: false,
         metadata: {
           failure_probability: prediction.failure_probability,
@@ -231,7 +237,7 @@ export class NotificationService {
     try {
       const { data, error } = await supabase
         .from('notifications')
-        .update({ 
+        .update({
           read: true,
           resolved_at: new Date().toISOString()
         })

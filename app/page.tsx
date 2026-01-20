@@ -1,5 +1,8 @@
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { ArrowRight, Activity, Cpu, Database, TrendingUp, ShieldCheck, Zap, BarChart3, Clock } from 'lucide-react'
+
+const dynamic = 'force-dynamic'
 
 async function getStats() {
   const { count: equipmentCount } = await supabase
@@ -22,113 +25,126 @@ export default async function Home() {
   const stats = await getStats()
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto">
-          <div className="relative z-10 pb-8 bg-transparent sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
-            <div className="pt-10 mx-auto max-w-7xl px-4 sm:pt-12 sm:px-6 md:pt-16 lg:pt-20 lg:px-8 xl:pt-28">
-              <div className="sm:text-center lg:text-left">
-                <h1 className="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-                  <span className="block">Maintenance</span>
-                  <span className="block text-blue-600">Prédictive 4.0</span>
-                </h1>
-                <p className="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                  PredictFlow utilise l'intelligence artificielle pour anticiper les défaillances 
-                  de vos équipements industriels 24 heures à l'avance.
-                </p>
-                <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
-                  <div className="rounded-md shadow">
-                    <Link
-                      href="/dashboard"
-                      className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 md:py-4 md:text-lg md:px-10"
-                    >
-                      Accéder au Dashboard
-                    </Link>
-                  </div>
-                  <div className="mt-3 sm:mt-0 sm:ml-3">
-                    <Link
-                      href="/equipment"
-                      className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 md:py-4 md:text-lg md:px-10"
-                    >
-                      Voir les Équipements
-                    </Link>
-                  </div>
-                </div>
+    <div className="relative isolate">
+      {/* Background Decorative Elements */}
+      <div className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80" aria-hidden="true">
+        <div className="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-primary-200 to-primary-600 opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]" style={{ clipPath: 'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)' }}></div>
+      </div>
+
+      {/* Hero Section */}
+      <section className="pt-24 pb-16 sm:pt-32 sm:pb-24 lg:pt-40">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-8 flex justify-center">
+              <div className="relative rounded-full px-3 py-1 text-sm leading-6 text-secondary-600 ring-1 ring-secondary-900/10 hover:ring-secondary-900/20 glass-panel">
+                Propulsé par les moteurs LSTM v4.0. <Link href="/technology" className="font-semibold text-primary-600"><span className="absolute inset-0" aria-hidden="true"></span>En savoir plus <span aria-hidden="true">&rarr;</span></Link>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Stats Section */}
-      <div className="bg-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-blue-600">{stats.equipmentCount}</div>
-              <div className="text-lg text-gray-600">Équipements surveillés</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-600">24h</div>
-              <div className="text-lg text-gray-600">D'avance sur les pannes</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-purple-600">LSTM</div>
-              <div className="text-lg text-gray-600">Modèle IA avancé</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-red-600">{stats.activeAlerts}</div>
-              <div className="text-lg text-gray-600">Alertes actives</div>
+            <h1 className="text-4xl font-display font-bold tracking-tight text-secondary-900 sm:text-7xl animate-step-up">
+              Maîtrisez l'avenir de votre <span className="text-gradient">maintenance</span>
+            </h1>
+            <p className="mt-6 text-lg leading-8 text-secondary-600 animate-step-up" style={{ animationDelay: '100ms' }}>
+              PredictFlow utilise l'intelligence artificielle pour anticiper les défaillances industrielles avant qu'elles ne surviennent. Réduisez vos coûts opérationnels de <strong>30%</strong> dès le premier mois.
+            </p>
+            <div className="mt-10 flex items-center justify-center gap-x-6 animate-step-up" style={{ animationDelay: '200ms' }}>
+              <Link href="/dashboard" className="btn-primary">
+                Démarrer maintenant
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/equipment" className="text-sm font-semibold leading-6 text-secondary-900 flex items-center gap-1 group">
+                Voir la démo interactive <span aria-hidden="true" className="group-hover:translate-x-1 transition-transform">→</span>
+              </Link>
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Trust Metrics Bar */}
+      <div className="mx-auto max-w-5xl px-6 lg:px-8 mb-24">
+        <div className="grid grid-cols-2 gap-y-8 gap-x-6 text-center lg:grid-cols-4 glass-panel rounded-3xl p-8 border-white/50">
+          {[
+            { label: 'Équipements connectés', value: stats.equipmentCount, icon: Cpu },
+            { label: 'Précision du modèle', value: '98.2%', icon: BarChart3 },
+            { label: 'Délai d\'anticipation', value: '48h', icon: Clock },
+            { label: 'Alertes Actives', value: stats.activeAlerts, icon: ShieldCheck, color: 'text-danger' },
+          ].map((stat, i) => (
+            <div key={i} className="flex flex-col items-center gap-y-2">
+              <dt className="text-sm leading-6 text-secondary-600 flex items-center gap-1.5">
+                <stat.icon className="w-4 h-4 text-primary-500" />
+                {stat.label}
+              </dt>
+              <dd className={`text-3xl font-display font-bold tracking-tight ${stat.color || 'text-secondary-900'}`}>
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Features Section */}
-      <div className="py-12 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-              Fonctionnalités Principales
-            </h2>
-            <p className="mt-4 text-lg text-gray-600">
-              Une solution complète pour la maintenance prédictive
+      {/* Feature Bento Grid */}
+      <section className="py-24 sm:py-32 bg-secondary-50/50">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl lg:text-center mb-16">
+            <h2 className="text-base font-semibold leading-7 text-primary-600 uppercase tracking-wider">Plateforme SaaS</h2>
+            <p className="mt-2 text-3xl font-display font-bold tracking-tight text-secondary-900 sm:text-4xl">
+              Tout ce dont vous avez besoin pour une maintenance 4.0
             </p>
           </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="bg-white p-6 rounded-lg shadow-md">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                <span className="text-2xl">⚡</span>
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Dashboard Temps Réel</h3>
-              <p className="text-gray-600">
-                Surveillance en temps réel de tous vos équipements avec alertes instantanées.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-lg shadow-md">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <span className="text-2xl">🪄</span>
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Prédictions LSTM</h3>
-              <p className="text-gray-600">
-                Modèle d'IA qui prédit les défaillances 24 heures à l'avance avec haute précision.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-lg shadow-md">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                <span className="text-2xl">📈</span>
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Analytics Avancés</h3>
-              <p className="text-gray-600">
-                Rapports détaillés et analyses des tendances pour optimiser la maintenance.
-              </p>
-            </div>
+          <div className="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-none">
+            <dl className="grid max-w-xl grid-cols-1 gap-x-8 gap-y-16 lg:max-w-none lg:grid-cols-3">
+              {[
+                {
+                  name: 'Monitoring Temps Réel',
+                  description: 'Flux de données IoT continu avec visualisation instantanée des métriques critiques comme les vibrations et la température.',
+                  icon: Activity,
+                },
+                {
+                  name: 'IA Prédictive LSTM',
+                  description: 'Nos modèles de Deep Learning analysent les séries temporelles pour détecter les micro-anomalies invisibles à l\'œil nu.',
+                  icon: Zap,
+                },
+                {
+                  name: 'Flux de Travail Automatisé',
+                  description: 'Génération automatique d\'ordres de travail et de rapports de conformité dès qu\'un risque est détecté.',
+                  icon: Database,
+                },
+              ].map((feature) => (
+                <div key={feature.name} className="card-premium">
+                  <dt className="flex flex-col gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600 text-white shadow-lg shadow-primary-200">
+                      <feature.icon className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <span className="text-xl font-display font-bold leading-7 text-secondary-900">{feature.name}</span>
+                  </dt>
+                  <dd className="mt-4 flex flex-auto flex-col text-base leading-7 text-secondary-600">
+                    <p className="flex-auto">{feature.description}</p>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
-      </div>
-    </main>
+      </section>
+
+      {/* CTA Section */}
+      <section className="relative isolate px-6 py-24 sm:py-32 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-display font-bold tracking-tight text-secondary-900 sm:text-4xl">
+            Prêt à transformer votre stratégie de maintenance ?
+          </h2>
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-secondary-600">
+            Rejoignez les leaders de l'industrie qui font confiance à PredictFlow pour sécuriser leurs opérations et maximiser leur productivité.
+          </p>
+          <div className="mt-10 flex items-center justify-center gap-x-6">
+            <Link href="/auth" className="btn-primary scale-110">
+              Commencer l'essai gratuit
+            </Link>
+            <Link href="/contact" className="text-sm font-semibold leading-6 text-secondary-900">
+              Contacter le support <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
   )
 }

@@ -1,4 +1,117 @@
 @import "tailwindcss";
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+
+@theme {
+  /* SaaS Modern Palette - Deep Indigo & Slate */
+
+  /* Primary - Deep Indigo (Active, Trust, Technology) */
+  --color-primary-50: #f5f7ff;
+  --color-primary-100: #ebf0fe;
+  --color-primary-200: #dce4fd;
+  --color-primary-300: #bdccfb;
+  --color-primary-400: #91a8f8;
+  --color-primary-500: #637df3;
+  --color-primary-600: #4a5ee3;
+  --color-primary-700: #3b4bc7;
+  --color-primary-800: #333fa1;
+  --color-primary-900: #2e3881;
+  --color-primary-950: #1e234d;
+
+  /* Secondary - Slate (Professional, Neutral) */
+  --color-secondary-50: #f8fafc;
+  --color-secondary-100: #f1f5f9;
+  --color-secondary-200: #e2e8f0;
+  --color-secondary-300: #cbd5e1;
+  --color-secondary-400: #94a3b8;
+  --color-secondary-500: #64748b;
+  --color-secondary-600: #475569;
+  --color-secondary-700: #334155;
+  --color-secondary-800: #1e293b;
+  --color-secondary-900: #0f172a;
+  --color-secondary-950: #020617;
+
+  /* Accent & Semantic */
+  --color-accent-violet: #8b5cf6;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-info: #3b82f6;
+
+  /* Custom Shadows */
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --shadow-panel: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
+
+  /* Typography */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-display: 'Outfit', 'Cal Sans', 'Inter', system-ui, sans-serif;
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-br from-primary-600 via-primary-500 to-accent-violet;
+  }
+
+  .text-gradient-dark {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-secondary-200 to-secondary-400;
+  }
+
+  .glass-effect {
+    @apply bg-white/70 backdrop-blur-lg border border-white/20 shadow-glass;
+  }
+
+  .glass-effect-dark {
+    @apply bg-secondary-950/80 backdrop-blur-xl border border-white/5 shadow-2xl;
+  }
+
+  .animate-step-up {
+    animation: stepUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes stepUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+
+  /* Refined Glass Panels */
+  .glass-panel {
+    @apply bg-white/60 backdrop-blur-md border border-secondary-200/50 shadow-panel transition-all duration-300;
+  }
+
+  .glass-panel-dark {
+    @apply bg-secondary-900/40 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  /* SaaS Buttons */
+  .btn-primary {
+    @apply px-6 py-2.5 bg-primary-600 text-white rounded-full hover:bg-primary-700 active:scale-[0.98] transition-all duration-200 font-semibold shadow-md shadow-primary-500/10 hover:shadow-lg hover:shadow-primary-500/20 flex items-center justify-center gap-2;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-2.5 bg-white text-secondary-900 border border-secondary-200 rounded-full hover:bg-secondary-50 active:scale-[0.98] transition-all duration-200 font-semibold shadow-sm flex items-center justify-center gap-2;
+  }
+
+  .btn-ghost {
+    @apply px-6 py-2.5 bg-transparent text-secondary-600 hover:bg-secondary-100/50 rounded-full transition-all duration-200 font-medium;
+  }
+
+  .card-premium {
+    @apply relative p-6 bg-white border border-secondary-200/60 rounded-2xl hover:border-primary-300/50 hover:shadow-xl hover:shadow-primary-500/5 transition-all duration-300;
+  }
+
+  .input-modern {
+    @apply w-full px-4 py-2.5 bg-secondary-50/50 border border-secondary-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-secondary-400 text-secondary-900;
+  }
+}
+
+body {
+  @apply bg-white text-secondary-900 antialiased selection:bg-primary-100 selection:text-primary-900;
+}

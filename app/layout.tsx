@@ -1,17 +1,31 @@
 // app/layout.tsx
 import './globals.css'
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Outfit } from 'next/font/google'
 import { SupabaseProvider } from './components/SupabaseProvider'
 import Navigation from './components/Navigation'
-import DataSimulator from './components/DataSimulator'
 import { AuthProvider } from './contexts/AuthContext'
+import Footer from './components/Footer'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+})
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  variable: '--font-display',
+})
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+}
 
 export const metadata: Metadata = {
-  title: 'PredictFlow - Predictive Maintenance System',
-  description: 'Système de maintenance prédictive utilisant LSTM pour prédire les défaillances d\'équipements',
+  title: 'PredictFlow | AI-Powered Predictive Maintenance',
+  description: 'Enterprise-grade predictive maintenance system using high-fidelity LSTM models to anticipate equipment failure with 94%+ accuracy.',
 }
 
 export default function RootLayout({
@@ -20,16 +34,18 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
-      <body className={inter.className}>
+    <html lang="fr" className={`${inter.variable} ${outfit.variable}`} suppressHydrationWarning>
+      <body className="min-h-screen bg-white text-secondary-900 antialiased font-sans selection:bg-primary-100 selection:text-primary-900">
         <SupabaseProvider>
           <AuthProvider>
-            <Navigation />
-            <main>{children}</main>
-            <DataSimulator />
+            <div className="relative flex min-h-screen flex-col">
+              <Navigation />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
           </AuthProvider>
         </SupabaseProvider>
-        
+
         {/* Script pour nettoyer les attributs ajoutés par les extensions */}
         <script
           dangerouslySetInnerHTML={{

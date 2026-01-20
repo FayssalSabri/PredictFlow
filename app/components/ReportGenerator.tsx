@@ -33,7 +33,7 @@ export default function ReportGenerator() {
     includeMaintenance: true,
     format: 'pdf'
   })
-  
+
   const [equipment, setEquipment] = useHydrationSafeState<Equipment[]>([])
   const [loading, setLoading] = useHydrationSafeState(false)
   const [exporting, setExporting] = useHydrationSafeState(false)
@@ -61,7 +61,7 @@ export default function ReportGenerator() {
         .from('equipment')
         .select('id, name, type')
         .order('name')
-      
+
       if (error) throw error
       if (data) setEquipment(data)
     } catch (error) {
@@ -75,7 +75,7 @@ export default function ReportGenerator() {
 
     const now = new Date()
     let startDate = new Date()
-    
+
     switch (config.type) {
       case 'daily':
         startDate = now
@@ -89,7 +89,7 @@ export default function ReportGenerator() {
       case 'custom':
         return
     }
-    
+
     setConfig(prev => ({
       ...prev,
       startDate: startDate.toISOString().split('T')[0],
@@ -104,7 +104,7 @@ export default function ReportGenerator() {
       // Validation des dates
       const start = new Date(config.startDate)
       const end = new Date(config.endDate)
-      
+
       if (start > end) {
         setError('La date de début ne peut pas être après la date de fin')
         return
@@ -156,10 +156,10 @@ export default function ReportGenerator() {
       link.href = url
       link.download = filename
       link.style.display = 'none'
-      
+
       document.body.appendChild(link)
       link.click()
-      
+
       // Nettoyer
       setTimeout(() => {
         document.body.removeChild(link)
@@ -180,7 +180,7 @@ export default function ReportGenerator() {
       const newIds = currentIds.includes(equipmentId)
         ? currentIds.filter(id => id !== equipmentId)
         : [...currentIds, equipmentId]
-      
+
       return { ...prev, equipmentIds: newIds }
     })
   }
@@ -311,11 +311,10 @@ export default function ReportGenerator() {
                       <h4 className="font-medium text-gray-900">{eq.name}</h4>
                       <p className="text-sm text-gray-600">{eq.type}</p>
                     </div>
-                    <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      eq.healthScore >= 80 ? 'bg-green-100 text-green-800' :
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium ${eq.healthScore >= 80 ? 'bg-green-100 text-green-800' :
                       eq.healthScore >= 60 ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-red-100 text-red-800'
-                    }`}>
+                        'bg-red-100 text-red-800'
+                      }`}>
                       {eq.healthScore}%
                     </div>
                   </div>

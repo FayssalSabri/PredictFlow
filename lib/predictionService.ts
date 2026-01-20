@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import { NotificationService } from './notificationService'
 
 export interface PredictionResult {
+  id?: string
   failureProbability: number
   predictedTime: Date
   confidence: number
@@ -31,24 +32,24 @@ export class PredictionService {
           equipmentId,
           sensorData: [
             sensorData.temperature,
-            sensorData.vibration, 
+            sensorData.vibration,
             sensorData.pressure,
             sensorData.rotation_speed,
             sensorData.voltage
           ]
         }),
       })
-      
+
       if (!response.ok) {
         const errorData = await response.json()
         throw new Error(errorData.error || `HTTP error! status: ${response.status}`)
       }
-      
+
       const result = await response.json()
-      
+
       if (result.success) {
         // Sauvegarder la prédiction dans Supabase
-        const { error } = await supabase
+        const { data: savedRecord, error } = await supabase
           .from('predictions')
           .insert([
             {
@@ -65,18 +66,23 @@ export class PredictionService {
               }
             }
           ])
-        
+          .select()
+          .single()
+
         if (error) {
           console.error('❌ Erreur sauvegarde prédiction:', error)
           throw new Error(`Erreur base de données: ${error.message}`)
         }
 
         console.log(`✅ Prédiction sauvegardée pour ${result.equipment?.name || equipmentId}`)
-        return result.prediction
+        return {
+          ...result.prediction,
+          id: savedRecord.id
+        }
       }
-      
+
       throw new Error(result.error || 'Erreur inconnue du serveur')
-      
+
     } catch (error) {
       console.error('❌ Erreur service de prédiction:', error)
       throw error
@@ -85,8 +91,8 @@ export class PredictionService {
 
   // NOUVELLE MÉTHODE : Génération avec notification
   static async generatePredictionWithNotification(
-    equipmentId: string, 
-    sensorData: any, 
+    equipmentId: string,
+    sensorData: any,
     userId: string
   ): Promise<PredictionResult> {
     try {
@@ -94,7 +100,7 @@ export class PredictionService {
 
       // Générer la prédiction
       const prediction = await this.generatePrediction(equipmentId, sensorData)
-      
+
       // Récupérer les infos de l'équipement
       const { data: equipment } = await supabase
         .from('equipment')
@@ -102,18 +108,23 @@ export class PredictionService {
         .eq('id', equipmentId)
         .single()
 
-      if (equipment && prediction.failure_probability > 0.3) {
+      if (equipment && prediction.failureProbability > 0.3) {
         // Créer une notification pour les prédictions significatives
         try {
+          // Mapper les propriétés camelCase vers snake_case pour le service de notification
+          const predictionForNotification = {
+            id: prediction.id,
+            failure_probability: prediction.failureProbability,
+            predicted_failure_time: prediction.predictedTime,
+            confidence: prediction.confidence,
+            alert_level: prediction.alertLevel,
+            equipment_id: equipmentId
+          }
+
           await NotificationService.createPredictionNotification(
             userId,
-            {
-              id: '', // sera généré par la notification
-              ...prediction,
-              equipment_id: equipmentId,
-              alert_level: prediction.alertLevel
-            },
-            equipment
+            equipment,
+            predictionForNotification
           )
           console.log(`🔔 Notification créée pour prédiction sur ${equipment.name}`)
         } catch (notificationError) {
@@ -128,7 +139,7 @@ export class PredictionService {
       throw error
     }
   }
-  
+
   static async getModelStatus() {
     try {
       const response = await fetch(this.apiUrl)
@@ -165,7 +176,7 @@ export class PredictionService {
   static async resolvePrediction(predictionId: string, resolution: 'fixed' | 'false_positive' | 'maintenance_done') {
     const { error } = await supabase
       .from('predictions')
-      .update({ 
+      .update({
         is_active: false,
         resolved_at: new Date().toISOString(),
         resolution_type: resolution

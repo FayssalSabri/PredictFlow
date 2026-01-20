@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Equipment, SensorData, Prediction, MaintenanceLog } from '@/lib/types'
 import EquipmentDetails from '../../components/EquipmentDetails'
+import ProtectedRoute from '../../components/ProtectedRoute'
 
 async function getEquipment(id: string): Promise<Equipment | null> {
   const { data, error } = await supabase
@@ -73,7 +74,7 @@ export default async function EquipmentDetailPage({ params }: PageProps) {
   // CORRECTION : await sur params
   const { id } = await params
   const equipment = await getEquipment(id)
-  
+
   if (!equipment) {
     notFound()
   }
@@ -90,12 +91,14 @@ export default async function EquipmentDetailPage({ params }: PageProps) {
   const maintenanceLogs = maintenanceLogsResult.status === 'fulfilled' ? maintenanceLogsResult.value : []
 
   return (
-    <EquipmentDetails 
-      equipment={equipment}
-      sensorData={sensorData}
-      predictions={predictions}
-      maintenanceLogs={maintenanceLogs}
-    />
+    <ProtectedRoute>
+      <EquipmentDetails
+        equipment={equipment}
+        sensorData={sensorData}
+        predictions={predictions}
+        maintenanceLogs={maintenanceLogs}
+      />
+    </ProtectedRoute>
   )
 }
 
@@ -104,7 +107,7 @@ export async function generateMetadata({ params }: PageProps) {
   // CORRECTION : await sur params
   const { id } = await params
   const equipment = await getEquipment(id)
-  
+
   return {
     title: equipment ? `${equipment.name} - PredictFlow` : 'Équipement non trouvé',
     description: equipment ? `Détails de l'équipement ${equipment.name} - ${equipment.type} situé à ${equipment.location}` : 'Équipement non trouvé'

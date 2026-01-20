@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { Equipment } from '@/lib/types'
+import { Cpu, MapPin, ChevronRight, Activity } from 'lucide-react'
+import Link from 'next/link'
 
 export default function EquipmentStatus() {
   const [equipment, setEquipment] = useState<Equipment[]>([])
@@ -25,89 +27,80 @@ export default function EquipmentStatus() {
     fetchEquipment()
   }, [])
 
-  const statusCounts = equipment.reduce((acc, item) => {
-    acc[item.status] = (acc[item.status] || 0) + 1
-    return acc
-  }, {} as Record<string, number>)
-
   if (loading) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold mb-4">Statut des Équipements</h2>
-        <div className="animate-pulse space-y-3">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="flex justify-between items-center p-3 border rounded-lg">
-              <div className="space-y-2">
-                <div className="h-4 bg-gray-200 rounded w-32"></div>
-                <div className="h-3 bg-gray-200 rounded w-24"></div>
-              </div>
-              <div className="h-6 bg-gray-200 rounded w-20"></div>
-            </div>
-          ))}
-        </div>
+      <div className="space-y-4">
+        {[1, 2, 3].map(i => (
+          <div key={i} className="animate-pulse bg-secondary-50 h-16 rounded-2xl" />
+        ))}
       </div>
     )
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold">Statut des Équipements</h2>
-        <span className="text-sm text-gray-600">{equipment.length} équipement(s)</span>
-      </div>
-
-      {/* Résumé des statuts */}
-      <div className="grid grid-cols-3 gap-2 mb-6">
-        <div className="text-center p-2 bg-green-50 rounded">
-          <div className="text-lg font-bold text-green-600">{statusCounts.operational || 0}</div>
-          <div className="text-xs text-green-600">Opérationnel</div>
-        </div>
-        <div className="text-center p-2 bg-yellow-50 rounded">
-          <div className="text-lg font-bold text-yellow-600">{statusCounts.maintenance || 0}</div>
-          <div className="text-xs text-yellow-600">Maintenance</div>
-        </div>
-        <div className="text-center p-2 bg-red-50 rounded">
-          <div className="text-lg font-bold text-red-600">{statusCounts.critical || 0}</div>
-          <div className="text-xs text-red-600">Critique</div>
-        </div>
-      </div>
-
-      {/* Liste des équipements */}
-      <div className="space-y-3 max-h-96 overflow-y-auto">
-        {equipment.map((item) => (
-          <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors">
-            <div className="flex-1">
-              <div className="flex items-center space-x-2">
-                <h3 className="font-medium text-gray-900">{item.name}</h3>
-                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                  {item.type}
-                </span>
-              </div>
-              <p className="text-sm text-gray-600 mt-1">{item.location}</p>
-              {item.last_maintenance && (
-                <p className="text-xs text-gray-500 mt-1">
-                  Dernière maintenance: {new Date(item.last_maintenance).toLocaleDateString('fr-FR')}
-                </p>
-              )}
+    <div className="space-y-3">
+      {equipment.map((item) => (
+        <div
+          key={item.id}
+          className="flex items-center justify-between p-4 bg-white border border-secondary-100 rounded-2xl hover:border-primary-200 hover:shadow-lg hover:shadow-primary-500/5 transition-all group"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-secondary-50 flex items-center justify-center text-lg border border-secondary-100 group-hover:scale-110 transition-transform">
+              {item.type.includes('Compresseur') ? '💨' :
+                item.type.includes('Moteur') ? '⚙️' :
+                  item.type.includes('Pompe') ? '💧' :
+                    item.type.includes('Générateur') ? '⚡' :
+                      item.type.includes('Ventilateur') ? '🌬️' : <Cpu className="w-5 h-5 text-secondary-400" />}
             </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-              item.status === 'operational' ? 'bg-green-100 text-green-800 border border-green-200' :
-              item.status === 'maintenance' ? 'bg-yellow-100 text-yellow-800 border border-yellow-200' :
-              'bg-red-100 text-red-800 border border-red-200 animate-pulse'
-            }`}>
-              {item.status === 'operational' ? 'Opérationnel' :
-               item.status === 'maintenance' ? 'En Maintenance' : 'Critique'}
-            </span>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-secondary-900 leading-none">{item.name}</h3>
+                <span className={`w-1.5 h-1.5 rounded-full ${item.status === 'operational' ? 'bg-success' :
+                    item.status === 'maintenance' ? 'bg-warning' : 'bg-danger animate-ping'
+                  }`} />
+              </div>
+              <p className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest mt-1.5 flex items-center gap-1">
+                <MapPin className="w-2.5 h-2.5" />
+                {item.location}
+              </p>
+            </div>
           </div>
-        ))}
-        
-        {equipment.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            <p>Aucun équipement trouvé</p>
-            <p className="text-sm mt-1">Ajoutez des équipements dans Supabase</p>
+
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex flex-col items-end">
+              <span className={`text-[10px] font-bold uppercase tracking-widest ${item.status === 'operational' ? 'text-success' :
+                  item.status === 'maintenance' ? 'text-warning' : 'text-danger'
+                }`}>
+                {item.status === 'operational' ? 'Stable' :
+                  item.status === 'maintenance' ? 'Prévu' : 'Critique'}
+              </span>
+              <div className="w-12 h-1 bg-secondary-100 rounded-full mt-1 overflow-hidden">
+                <div className={`h-full rounded-full ${item.status === 'operational' ? 'bg-success' :
+                    item.status === 'maintenance' ? 'bg-warning' : 'bg-danger'
+                  }`} style={{ width: item.status === 'operational' ? '100%' : item.status === 'maintenance' ? '60%' : '30%' }} />
+              </div>
+            </div>
+
+            <Link
+              href={`/equipment/${item.id}`}
+              className="p-2 text-secondary-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </Link>
           </div>
-        )}
-      </div>
+        </div>
+      ))}
+
+      {equipment.length === 0 && (
+        <div className="text-center py-12 bg-secondary-50 rounded-3xl border border-dashed border-secondary-200">
+          <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <Activity className="w-6 h-6 text-secondary-300" />
+          </div>
+          <p className="text-sm font-bold text-secondary-900">Aucun actif</p>
+          <p className="text-xs text-secondary-500 mt-1">Initialisez votre parc via Supabase.</p>
+        </div>
+      )}
     </div>
   )
 }

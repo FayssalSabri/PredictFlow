@@ -1,7 +1,7 @@
 // contexts/AuthContext.tsx
 'use client'
 import { createContext, useContext, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { User, Session } from '@supabase/supabase-js'
 
@@ -21,6 +21,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     // Récupérer la session active
@@ -41,15 +42,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(session?.user ?? null)
       setLoading(false)
 
+      // Uniquement rediriger lors d'un événement de connexion explicite
+      // Éviter de rediriger lors du rafraîchissement d'une session existante
       if (event === 'SIGNED_IN') {
-        router.push('/dashboard')
+        // Optionnel: vérifier si on vient de la page d'auth
+        if (pathname === '/auth') {
+          // Utiliser un timeout très court ou s'assurer que le composant est monté
+          // pour éviter "Router action dispatched before initialization"
+          setTimeout(() => {
+            router.push('/dashboard')
+          }, 0)
+        }
       } else if (event === 'SIGNED_OUT') {
-        router.push('/auth')
+        setTimeout(() => {
+          router.push('/auth')
+        }, 0)
       }
     })
 
     return () => subscription.unsubscribe()
-  }, [router])
+  }, [router, pathname])
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({

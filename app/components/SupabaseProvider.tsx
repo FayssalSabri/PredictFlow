@@ -28,10 +28,12 @@ export function SupabaseProvider({ children }: { children: React.ReactNode }) {
       setUser(session?.user ?? null)
       setLoading(false)
 
-      // Rediriger si connecté sur la page d'auth
+      // Redirection désactivée ici (gérée par AuthContext)
+      /*
       if (session && pathname === '/auth') {
         router.push('/dashboard')
       }
+      */
     }
 
     getSession()
@@ -44,16 +46,14 @@ export function SupabaseProvider({ children }: { children: React.ReactNode }) {
         setUser(session?.user ?? null)
         setLoading(false)
 
-        // Rediriger après connexion
+        // Rediriger après connexion (Désactivé: géré par AuthContext)
         if (event === 'SIGNED_IN' && session) {
-          console.log('User signed in, redirecting to dashboard...')
-          router.push('/dashboard')
+          console.log('Auth: SIGNED_IN')
         }
 
-        // Rediriger après déconnexion
+        // Rediriger après déconnexion (Désactivé: géré par AuthContext)
         if (event === 'SIGNED_OUT') {
-          console.log('User signed out, redirecting to home...')
-          router.push('/')
+          console.log('Auth: SIGNED_OUT')
         }
       }
     )

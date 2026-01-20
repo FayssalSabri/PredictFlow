@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { Prediction } from '@/lib/types'
+import { AlertCircle, Clock, MapPin, ChevronRight, Bell } from 'lucide-react'
+import Link from 'next/link'
+
 export default function AlertPanel() {
   const [alerts, setAlerts] = useState<Prediction[]>([])
   const [loading, setLoading] = useState(true)
@@ -25,10 +28,9 @@ export default function AlertPanel() {
 
     fetchAlerts()
 
-    // Abonnement aux nouvelles prédictions en temps réel
     const subscription = supabase
       .channel('predictions')
-      .on('postgres_changes', 
+      .on('postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'predictions' },
         (payload) => {
           setAlerts(prev => [payload.new as Prediction, ...prev.slice(0, 9)])
@@ -41,101 +43,72 @@ export default function AlertPanel() {
     }
   }, [])
 
-  const getAlertIcon = (level: string) => {
-    switch (level) {
-      case 'high': return '🔴'
-      case 'medium': return '🟡'
-      case 'low': return '🔵'
-      default: return '⚪'
-    }
-  }
-
-  const getAlertColor = (level: string) => {
-    switch (level) {
-      case 'high': return 'bg-red-50 border-red-200 text-red-800'
-      case 'medium': return 'bg-yellow-50 border-yellow-200 text-yellow-800'
-      case 'low': return 'bg-blue-50 border-blue-200 text-blue-800'
-      default: return 'bg-gray-50 border-gray-200 text-gray-800'
-    }
-  }
-
   if (loading) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold mb-4">Alertes en Temps Réel</h2>
-        <div className="animate-pulse space-y-3">
-          {[1, 2].map(i => (
-            <div key={i} className="p-3 border rounded-lg">
-              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-              <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-            </div>
-          ))}
-        </div>
+      <div className="space-y-4">
+        {[1, 2].map(i => (
+          <div key={i} className="animate-pulse bg-secondary-50 h-24 rounded-2xl" />
+        ))}
       </div>
     )
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold">Alertes en Temps Réel</h2>
-        {alerts.length > 0 && (
-          <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">
-            {alerts.length} alerte(s)
-          </span>
-        )}
-      </div>
-
-      <div className="space-y-3 max-h-96 overflow-y-auto">
-        {alerts.map((alert) => (
-          <div 
-            key={alert.id} 
-            className={`p-4 border rounded-lg ${getAlertColor(alert.alert_level)} transition-all hover:shadow-md`}
+    <div className="space-y-4">
+      {alerts.length > 0 ? (
+        alerts.map((alert) => (
+          <div
+            key={alert.id}
+            className="group p-4 bg-white border border-secondary-100 rounded-2xl hover:border-primary-200 hover:shadow-lg hover:shadow-primary-500/5 transition-all"
           >
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="text-lg">{getAlertIcon(alert.alert_level)}</span>
-                  <h3 className="font-semibold">
-                    {(alert as any).equipment?.name || 'Équipement inconnu'}
+            <div className="flex items-start gap-4">
+              <div className={`mt-1 p-2 rounded-xl shrink-0 ${alert.alert_level === 'high' ? 'bg-danger/10 text-danger' :
+                  alert.alert_level === 'medium' ? 'bg-orange-100 text-orange-600' : 'bg-primary-50 text-primary-600'
+                }`}>
+                <AlertCircle className="w-4 h-4" />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <h3 className="font-bold text-secondary-900 truncate">
+                    {(alert as any).equipment?.name || 'Équipement'}
                   </h3>
+                  <span className="text-[10px] font-bold text-secondary-400 uppercase tracking-widest whitespace-nowrap">
+                    {(alert.failure_probability * 100).toFixed(0)}% Risque
+                  </span>
                 </div>
-                
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div>
-                    <span className="font-medium">Probabilité:</span>
-                    <span className="ml-2">{(alert.failure_probability * 100).toFixed(1)}%</span>
+
+                <div className="flex items-center gap-3 text-xs text-secondary-500 mb-3">
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {new Date(alert.predicted_failure_time).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
                   </div>
-                  <div>
-                    <span className="font-medium">Confiance:</span>
-                    <span className="ml-2">{(alert.confidence * 100).toFixed(1)}%</span>
-                  </div>
-                  <div className="col-span-2">
-                    <span className="font-medium">Prédiction:</span>
-                    <span className="ml-2">
-                      {new Date(alert.predicted_failure_time).toLocaleString('fr-FR')}
-                    </span>
+                  <div className="flex items-center gap-1 truncate">
+                    <MapPin className="w-3 h-3" />
+                    {(alert as any).equipment?.location}
                   </div>
                 </div>
 
-                {(alert as any).equipment?.location && (
-                  <p className="text-xs mt-2 opacity-75">
-                    📍 {(alert as any).equipment.location}
-                  </p>
-                )}
+                <Link
+                  href={`/equipment/${alert.equipment_id}`}
+                  className="inline-flex items-center gap-1 text-[10px] font-bold text-primary-600 uppercase tracking-wider group-hover:translate-x-1 transition-transform"
+                >
+                  Diagnostic complet
+                  <ChevronRight className="w-3 h-3" />
+                </Link>
               </div>
             </div>
           </div>
-        ))}
-
-        {alerts.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            <div className="text-4xl mb-2">✅</div>
-            <p>Aucune alerte active</p>
-            <p className="text-sm mt-1">Tous les équipements fonctionnent normalement</p>
+        ))
+      ) : (
+        <div className="text-center py-12 px-4 bg-secondary-50 rounded-3xl border border-dashed border-secondary-200">
+          <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <Bell className="w-6 h-6 text-secondary-300" />
           </div>
-        )}
-      </div>
+          <p className="text-sm font-bold text-secondary-900">Aucune alerte</p>
+          <p className="text-xs text-secondary-500 mt-1">Vos systèmes sont sains.</p>
+        </div>
+      )}
     </div>
   )
 }

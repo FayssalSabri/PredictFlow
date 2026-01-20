@@ -172,7 +172,7 @@ export class ReportService {
       type: eq.type,
       healthScore: this.calculateEquipmentHealth(eq),
       status: eq.status,
-      alertsCount: eq.notifications?.filter((n: any) => 
+      alertsCount: eq.notifications?.filter((n: any) =>
         new Date(n.created_at) >= new Date(config.startDate) &&
         new Date(n.created_at) <= new Date(config.endDate)
       ).length || 0,
@@ -260,10 +260,10 @@ export class ReportService {
   }
 
   private static calculateEquipmentHealth(equipment: any): number {
-    const baseScore = equipment.status === 'operational' ? 90 : 
-                     equipment.status === 'maintenance' ? 70 : 40
-    
-    const recentAlerts = equipment.notifications?.filter((n: any) => 
+    const baseScore = equipment.status === 'operational' ? 90 :
+      equipment.status === 'maintenance' ? 70 : 40
+
+    const recentAlerts = equipment.notifications?.filter((n: any) =>
       new Date(n.created_at) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
     ).length || 0
 
@@ -286,7 +286,7 @@ export class ReportService {
       recommendations.push(`Inspection prioritaire pour ${criticalEquipment.length} équipements critiques`)
     }
 
-    const needsMaintenance = equipmentStats.filter(eq => eq.lastMaintenance === 'Jamais' || 
+    const needsMaintenance = equipmentStats.filter(eq => eq.lastMaintenance === 'Jamais' ||
       new Date(eq.lastMaintenance) < new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)
     )
     if (needsMaintenance.length > 0) {
@@ -303,7 +303,7 @@ export class ReportService {
   private static getPeriodLabel(config: ReportConfig): string {
     const start = new Date(config.startDate).toLocaleDateString('fr-FR')
     const end = new Date(config.endDate).toLocaleDateString('fr-FR')
-    
+
     switch (config.type) {
       case 'daily':
         return `Journalier - ${start}`
@@ -321,7 +321,7 @@ export class ReportService {
     try {
       // Import dynamique de jsPDF
       const { jsPDF } = await import('jspdf')
-      
+
       const doc = new jsPDF()
       const pageWidth = doc.internal.pageSize.getWidth()
       let yPosition = 20
@@ -362,15 +362,15 @@ export class ReportService {
           doc.addPage()
           yPosition = 20
         }
-        
+
         doc.setFontSize(10)
         doc.setTextColor(75, 85, 99) // gray-600
         doc.text(`${item.label}:`, 25, yPosition)
-        
+
         doc.setFontSize(10)
         doc.setTextColor(31, 41, 55) // gray-900
         doc.text(item.value, 80, yPosition)
-        
+
         yPosition += 8
       })
 
@@ -392,11 +392,11 @@ export class ReportService {
             doc.addPage()
             yPosition = 20
           }
-          
+
           doc.setTextColor(31, 41, 55)
           doc.text('•', 25, yPosition)
           doc.text(rec, 32, yPosition)
-          
+
           yPosition += 8
         })
         yPosition += 10
@@ -416,13 +416,13 @@ export class ReportService {
       doc.setTextColor(255, 255, 255)
       doc.setFillColor(59, 130, 246) // blue-500
       doc.rect(20, yPosition, pageWidth - 40, 8, 'F')
-      
+
       doc.text('Nom', 22, yPosition + 5)
       doc.text('Type', 70, yPosition + 5)
       doc.text('Santé', 110, yPosition + 5)
       doc.text('Statut', 140, yPosition + 5)
       doc.text('Alertes', 170, yPosition + 5)
-      
+
       yPosition += 12
 
       // Données des équipements
@@ -453,18 +453,18 @@ export class ReportService {
         doc.setTextColor(31, 41, 55)
         doc.text(this.truncateText(eq.name, 20), 22, yPosition)
         doc.text(this.truncateText(eq.type, 15), 70, yPosition)
-        
+
         // Score de santé coloré
-        const healthColor = eq.healthScore >= 80 ? [34, 197, 94] : 
-                           eq.healthScore >= 60 ? [234, 179, 8] : 
-                           [239, 68, 68]
+        const healthColor = eq.healthScore >= 80 ? [34, 197, 94] :
+          eq.healthScore >= 60 ? [234, 179, 8] :
+            [239, 68, 68]
         doc.setTextColor(healthColor[0], healthColor[1], healthColor[2])
         doc.text(`${eq.healthScore}%`, 110, yPosition)
-        
+
         doc.setTextColor(31, 41, 55)
         doc.text(this.truncateText(eq.status, 12), 140, yPosition)
         doc.text(eq.alertsCount.toString(), 170, yPosition)
-        
+
         yPosition += 8
       })
 
@@ -484,8 +484,8 @@ export class ReportService {
         doc.setPage(i)
         doc.setFontSize(8)
         doc.setTextColor(100, 100, 100)
-        doc.text(`Page ${i} sur ${totalPages} - PredictFlow - ${new Date().toLocaleDateString('fr-FR')}`, 
-                pageWidth / 2, 285, { align: 'center' })
+        doc.text(`Page ${i} sur ${totalPages} - PredictFlow - ${new Date().toLocaleDateString('fr-FR')}`,
+          pageWidth / 2, 285, { align: 'center' })
       }
 
       return doc.output('blob')
@@ -501,7 +501,7 @@ export class ReportService {
   static async exportToExcel(reportData: ReportData, config: ReportConfig): Promise<Blob> {
     try {
       const XLSX = await import('xlsx')
-      
+
       // Créer un nouveau classeur
       const wb = XLSX.utils.book_new()
 
@@ -519,14 +519,14 @@ export class ReportService {
         ['Prédictions générées', reportData.summary.predictionsGenerated],
         ['Maintenances effectuées', reportData.summary.maintenanceCompleted]
       ]
-      
+
       const summarySheet = XLSX.utils.aoa_to_sheet(summaryData)
       XLSX.utils.book_append_sheet(wb, summarySheet, 'Résumé')
 
       // === FEUILLE ÉQUIPEMENTS ===
       const equipmentHeaders = ['Nom', 'Type', 'Santé (%)', 'Statut', 'Alertes', 'Dernière Maintenance']
-      const equipmentData = [equipmentHeaders]
-      
+      const equipmentData: (string | number)[][] = [equipmentHeaders]
+
       reportData.equipmentStats.forEach(eq => {
         equipmentData.push([
           eq.name,
@@ -537,7 +537,7 @@ export class ReportService {
           eq.lastMaintenance
         ])
       })
-      
+
       const equipmentSheet = XLSX.utils.aoa_to_sheet(equipmentData)
       XLSX.utils.book_append_sheet(wb, equipmentSheet, 'Équipements')
 
@@ -546,18 +546,18 @@ export class ReportService {
       reportData.recommendations.forEach(rec => {
         recommendationsData.push([rec])
       })
-      
+
       const recommendationsSheet = XLSX.utils.aoa_to_sheet(recommendationsData)
       XLSX.utils.book_append_sheet(wb, recommendationsSheet, 'Recommandations')
 
       // Générer le fichier Excel
-      const excelBuffer = XLSX.write(wb, { 
-        bookType: 'xlsx', 
+      const excelBuffer = XLSX.write(wb, {
+        bookType: 'xlsx',
         type: 'array'
       })
-      
-      return new Blob([excelBuffer], { 
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+
+      return new Blob([excelBuffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       })
     } catch (error) {
       console.error('❌ Erreur génération Excel:', error)
@@ -595,9 +595,9 @@ RECOMMANDATIONS:
 ${reportData.recommendations.map(rec => `• ${rec}`).join('\n')}
 
 ÉQUIPEMENTS (${reportData.equipmentStats.length}):
-${reportData.equipmentStats.slice(0, 10).map(eq => 
-  `• ${eq.name} (${eq.type}) - Santé: ${eq.healthScore}% - Statut: ${eq.status}`
-).join('\n')}
+${reportData.equipmentStats.slice(0, 10).map(eq =>
+      `• ${eq.name} (${eq.type}) - Santé: ${eq.healthScore}% - Statut: ${eq.status}`
+    ).join('\n')}
 ${reportData.equipmentStats.length > 10 ? `\n... et ${reportData.equipmentStats.length - 10} autres équipements` : ''}
 
 ---
@@ -608,7 +608,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')} par PredictFlow`
     let csv = `Rapport PredictFlow\n`
     csv += `Période,${reportData.summary.period}\n`
     csv += `Généré le,${new Date().toLocaleDateString('fr-FR')}\n\n`
-    
+
     csv += `RÉSUMÉ\n`
     csv += `Équipements totaux,${reportData.summary.totalEquipment}\n`
     csv += `Équipements opérationnels,${reportData.summary.operationalEquipment}\n`
@@ -616,19 +616,19 @@ Généré le ${new Date().toLocaleDateString('fr-FR')} par PredictFlow`
     csv += `Alertes critiques,${reportData.summary.criticalAlerts}\n`
     csv += `Prédictions générées,${reportData.summary.predictionsGenerated}\n`
     csv += `Maintenances effectuées,${reportData.summary.maintenanceCompleted}\n\n`
-    
+
     csv += `RECOMMANDATIONS\n`
     reportData.recommendations.forEach(rec => {
       csv += `${rec}\n`
     })
     csv += `\n`
-    
+
     csv += `ÉQUIPEMENTS\n`
     csv += `Nom,Type,Santé,Statut,Alertes,Dernière Maintenance\n`
     reportData.equipmentStats.forEach(eq => {
       csv += `"${eq.name}","${eq.type}",${eq.healthScore},"${eq.status}",${eq.alertsCount},"${eq.lastMaintenance}"\n`
     })
-    
+
     return csv
   }
 }
